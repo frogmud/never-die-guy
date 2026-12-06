@@ -1,6 +1,6 @@
 {
   "name": "@neverdieguy/ui",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "React component library for the Never Die Guy design system (BONES), built on MUI",
   "license": "MIT",
   "type": "module",

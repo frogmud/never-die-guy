@@ -1,10 +1,20 @@
 # NEVER DIE GUY - Changelog
 
-## [1.0.0] - unreleased
+## [1.0.1] - unreleased
 
-The first release: the comic (Volume 1) at `/read`, the Diepedia wiki at
-`/wiki`, the dice table at `/play` and the downloadable dice table at
-`/download`. The release notes are `docs/release/notes-1.0.0.md`.
+The first release of the site: the comic (Volume 1) at `/read`, the Diepedia
+wiki at `/wiki`, the brawler at `/play` with the dice table at `/play/table`,
+and the downloadable dice table at `/download`. The release notes are
+`docs/release/notes-1.0.1.md`.
+
+`@neverdieguy/tokens` and `@neverdieguy/ui` 1.0.1 hold the same code as 1.0.0.
+They are the first versions published through npm's trusted publishing, with
+no token.
+
+## [1.0.0] - 2026-12-06
+
+The design system alone: `@neverdieguy/tokens` and `@neverdieguy/ui` on npm,
+and this repository.
 
 The entries below, from January 2026, describe the game before the September
 2026 trim: the nine-room run they record was deleted on September 19, 2026,

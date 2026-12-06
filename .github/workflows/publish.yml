@@ -7,6 +7,12 @@ name: Publish packages
 # not match the package versions, and leaves out a version npm already has:
 # the packages went out by hand ahead of the site, and the release that
 # follows at the same version finds them there.
+#
+# No npm token. Each package on npmjs.com names this repository and this
+# file as its trusted publisher, so `id-token: write` below is the whole of
+# the sign-in and the file's name must not change. pnpm makes that exchange
+# on a dry run too, and only warns when npm turns it down, so the last step
+# reads for the warning: a green dry run means a real publish can sign in.
 
 on:
   release:
@@ -34,7 +40,6 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-          registry-url: https://registry.npmjs.org
       - name: Install reviewed dependency graph
         run: pnpm install --frozen-lockfile
       - name: Build the packages
@@ -73,9 +78,9 @@ jobs:
           echo "filters=$filters" >> "$GITHUB_OUTPUT"
       - name: Publish
         if: steps.todo.outputs.filters != ''
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
+          set -o pipefail
           extra=""
           if [ "${{ steps.mode.outputs.dry }}" = "true" ]; then extra="--dry-run"; fi
-          pnpm ${{ steps.todo.outputs.filters }} publish --access public --provenance --no-git-checks $extra
+          pnpm ${{ steps.todo.outputs.filters }} publish --access public --provenance --no-git-checks $extra 2>&1 | tee "$RUNNER_TEMP/publish.log"
+          if grep -q "Skipped OIDC" "$RUNNER_TEMP/publish.log"; then echo "npm turned the trusted publisher down: check its settings on npmjs.com for each package"; exit 1; fi

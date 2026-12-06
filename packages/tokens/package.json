@@ -1,6 +1,6 @@
 {
   "name": "@neverdieguy/tokens",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Canonical design tokens for the Never Die Guy design system (BONES)",
   "license": "MIT",
   "type": "module",

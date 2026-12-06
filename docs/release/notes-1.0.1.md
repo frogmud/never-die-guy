@@ -1,16 +1,19 @@
-# NEVER DIE GUY 1.0.0
+# NEVER DIE GUY 1.0.1
 
 The first release of the site at [neverdieguy.com](https://neverdieguy.com):
 
-- **The comic.** Volume 1, free to read in the browser at `/read`, one spread
-  at a time or scrolled, with a filmstrip, bookmarks and a place kept between
+- **The comic.** Volume 1 in eight chapters, free to read in the browser at
+  `/read`. Each chapter opens on its own cover and is read on its own, by the
+  spread or scrolled, with a filmstrip, bookmarks and a place kept between
   visits.
 - **The Diepedia wiki.** The characters, places, things and events of the book
   at `/wiki`, with references into the comic.
-- **The dice table.** An arcade dice game on cee-lo rules at `/play`: roll,
-  bank or press, five rounds against the house or pass and play. No account,
-  no timers, nothing saved past the tab; the bills in the purse last as long
-  as the tab does.
+- **The arcade.** At `/play`, the cabinet runs K-Crew through JC, a
+  belt-scroll brawler on JC's skyway. Behind the cabinet's Roll dice is the
+  dice table at `/play/table`, a dice game on cee-lo rules: roll, bank or
+  press, five rounds against the house or pass and play. No account and
+  nothing saved past the tab; the bills in the purse and the skyway's best
+  clears last as long as the tab does.
 - **The download.** The same dice table to keep, at `/download`: a zip
   holding one HTML file that runs offline on a computer in a current browser.
   Unzip it and open the file.
@@ -24,9 +27,10 @@ NEVER DIE GUY is a trademark of Kevin Grzejka Design LLC (USPTO serial
 
 ## Known limits
 
-- The battle, the three-lane draft game, is preview only and is not in this
-  release.
-- The download is not a phone or console app. It is the browser game in a
+- The battle, the three-lane draft game, was retired before release and is
+  not in it.
+- The download is not a phone or console app. It is the dice table in a
   file, for a computer with a current browser; on a phone, play at `/play`.
+  The brawler is not in it.
 - A match ends with the page: there is no saved game. Settings, the reader's
   place and bookmarks stay in the browser.
