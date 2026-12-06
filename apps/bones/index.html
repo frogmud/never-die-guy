@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/logos/ndg-skull-dome.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>BONES</title>
+    <meta name="description" content="BONES is the NEVER DIE GUY design system: the tokens, the components and the Figma library behind the game, the comic reader, the wiki and HERO CORP USA." />
+    <link rel="canonical" href="https://neverdie.design" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="BONES" />
+    <meta property="og:description" content="The NEVER DIE GUY design system." />
+    <meta property="og:url" content="https://neverdie.design" />
+    <meta property="og:site_name" content="BONES" />
+    <!-- The link preview: scripts/bones/share-image.py draws it. Absolute, as the card readers need. -->
+    <meta property="og:image" content="https://neverdie.design/share.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="BONES, the NEVER DIE GUY design system, beside a drawing of Never Die Guy in sunglasses." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="BONES" />
+    <meta name="twitter:description" content="The NEVER DIE GUY design system." />
+    <meta name="twitter:image" content="https://neverdie.design/share.png" />
+    <!-- The company's own faces load from src/styles/ndg-faces.css (same origin). Two are on
+         every first screen and are preloaded; scripts/fonts/ndg-suite/app.py writes each
+         address with its file's hash, so the URLs match the CSS exactly. -->
+    <link rel="preload" href="/fonts/ndg/NDGSans-Regular.woff2?v=45870aed" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/ndg/NDGPixel-Bold.woff2?v=ac785977" as="font" type="font/woff2" crossorigin />
+    <style>
+      /* The previous pixel face, kept declared as the fallback behind NDG Pixel. */
+      @font-face {
+        font-family: 'm6x11plus';
+        src: url('/fonts/m6x11plus.ttf') format('truetype');
+        font-display: swap;
+      }
+      html { background: #0a0a0a; color-scheme: dark; }
+      html, body, #root { height: 100%; }
+      body { margin: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,51 @@
+packages:
+  - 'packages/*'
+  - 'apps/*'
+
+# Supply-chain cooldown: refuse to install any npm package version published less
+# than this many minutes ago (1440 = 1 day). Blocks the highest-risk window when a
+# compromised release (stolen maintainer token, install-script worm) is live before
+# npm/registry takedowns. pnpm 11 already defaults to 1 day; we pin it explicitly so
+# CI and every machine enforce the same rule rather than relying on a pnpm default.
+# TODO (calm weekday): raise to 4320 (3 days) so Friday releases can't install until
+# Monday. That needs a clean `pnpm clean --lockfile && pnpm install` to age out fresh
+# browserslist transitives (electron-to-chromium / node-releases publish ~daily), so
+# do it deliberately with a full typecheck+build, not right before a weekend.
+# Per-package same-day exceptions go in minimumReleaseAgeExclude.
+minimumReleaseAge: 1440
+
+# Dependencies allowed to run install/build scripts (pnpm 10+ blocks these by default)
+allowBuilds:
+  esbuild: true
+
+# Bound security overrides to avoid unrelated major migrations. Code Connect keeps
+# Undici 7. (The Vercel builder and its Undici 5 / path-to-regexp overrides left
+# with api/ on 2026-09-19. The tar, js-yaml, smol-toml and ajv floors it pulled in,
+# and the diff and @isaacs/brace-expansion floors that matched nothing, left on
+# 2026-09-30.)
+# The minimatch, glob and zod floors of 2026-11-13 are majors above what Code Connect
+# asks for, because no fix exists on its lines; `figma connect parse` gave identical
+# output in packages/ui and apps/web before and after. Drop them when Code Connect
+# moves to patched ranges itself.
+# Six floors left on 2026-11-19. The blanket esbuild '^0.25.0' was holding tsx
+# (which asks for ~0.28.0) on 0.25 while vite 6 asks for ^0.25.0 on its own, so
+# each now gets the line it asks for. Five matched nothing any more:
+# minimatch below 3.1.4 and brace-expansion 2 (minimatch 9 and 10 are floored to
+# 11), brace-expansion 3 to 5 (minimatch 11 asks for ^5.0.12), nanoid 3 (postcss
+# asks for ^3.3.18) and baseline-browser-mapping 2 (browserslist asks for ^2.11.20).
+# The floors kept below still cover versions a dependent's own range allows.
+# The fflate 0.6 floor left the same day with apps/asset-cms: three-stdlib was the
+# only package on that line, and nothing in the tree asks for fflate now.
+overrides:
+  'undici@>=7 <8': '^7.30.1'
+  'minimatch@>=7 <11.0.1': '^11.0.1'  # GHSA-g3hv-75wg-m249 (Dependabot 120): no fix on the 9 or 10 lines
+  'glob@>=9 <14.0.2': '^14.0.2'  # GHSA-3g3m-2fjr-6pw4 (Dependabot 119): no fix below 14
+  'zod@<4.6.6': '^4.6.6'  # GHSA-mrhx-c7xc-m3w5 (Dependabot 110): no fix on the 3 line
+  'zod-validation-error@<4': '^4.0.2'  # follows the zod floor: 3.x cannot format a zod 4 error
+  'yaml@<1.10.3': '^1.10.3'
+  '@babel/core': '^7.29.6'
+  'browserslist@<4.28.7': '^4.28.7'
+  'postcss@<8.5.23': '^8.5.23'
+  'source-map-js@<1.2.2': '^1.2.2'  # GHSA event-loop DoS via indexed source-map section offsets (Dependabot 104); postcss pulls it in
+  'tar@<8': '^8.1.2'  # Dependabot 122 to 142, twenty node-tar advisories of late November 2026: nineteen are fixed only at 8.0.0 or 8.0.2. @capacitor/cli (the iPhone shell's dev tool, the one dependent) asks for ^7.5.3 and calls extract({ file, cwd }), which tar 8 keeps. Drop when Capacitor moves to tar 8 itself.
+  'cross-spawn@<7.1.1': '^7.1.2'  # Dependabot 132, 143 and 144 (Windows command injection): the 7x line, inside the ^7.0.3 that @figma/code-connect and Capacitor's subprocess helper ask for

@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  # Not on the push to main as well: a merge is the commit its pull request
+  # already ran, and running it twice spent the month's minutes (November 2026).
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Dependencies, security, types, and builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install reviewed dependency graph
+        run: pnpm install --frozen-lockfile
+      - name: Check dependency consumer compatibility
+        run: pnpm test:dependencies
+      - name: Test hosted artwork, the reader, the computer download, the dice table, HERO CORP copy, the BONES registry, and the iPhone shell
+        # test:wiki covers what the repo holds. test:wiki:sources reads the
+        # private ../docs/wiki drafts and runs locally only.
+        run: pnpm test:wiki && pnpm test:computer && pnpm test:web && pnpm test:engine && pnpm test:hero-corp && pnpm test:bones && pnpm test:ios
+      - name: Typecheck workspaces
+        run: pnpm typecheck
+      - name: Build all workspace apps and shared packages
+        # Production builds must consume the checked-in content snapshot. Do not
+        # run private-source wiki sync, Figma publishing, or simulations in CI.
+        run: pnpm build

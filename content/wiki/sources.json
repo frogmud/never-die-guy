@@ -1,0 +1,327 @@
+{
+  "sites": {
+    "hero-corp": {
+      "name": "HERO CORP USA",
+      "url": "https://herocorpusa.com"
+    }
+  },
+  "articles": {
+    "hero-corp": [
+      {
+        "site": "hero-corp",
+        "path": "/company",
+        "title": "Our company"
+      },
+      {
+        "site": "hero-corp",
+        "path": "/company/values",
+        "title": "Values"
+      },
+      {
+        "site": "hero-corp",
+        "path": "/company/history",
+        "title": "History"
+      }
+    ],
+    "the-directors": [
+      {
+        "site": "hero-corp",
+        "path": "/company/leadership",
+        "title": "Leadership"
+      },
+      {
+        "site": "hero-corp",
+        "path": "/investors",
+        "title": "Investor information"
+      }
+    ],
+    "the-general": [
+      {
+        "site": "hero-corp",
+        "path": "/company/leadership",
+        "title": "Leadership"
+      },
+      {
+        "site": "hero-corp",
+        "path": "/careers/open-assignments",
+        "title": "Open assignments"
+      }
+    ],
+    "k-crew": [
+      {
+        "site": "hero-corp",
+        "path": "/careers/open-assignments",
+        "title": "Open assignments"
+      },
+      {
+        "site": "hero-corp",
+        "path": "/careers/benefits",
+        "title": "Benefits"
+      }
+    ],
+    "full-time-benefits": [
+      {
+        "site": "hero-corp",
+        "path": "/careers/benefits",
+        "title": "Benefits"
+      },
+      {
+        "site": "hero-corp",
+        "path": "/careers",
+        "title": "Life at HERO CORP"
+      }
+    ],
+    "recovery-and-return-anchors": [
+      {
+        "site": "hero-corp",
+        "path": "/what-we-do/recovery",
+        "title": "Recovery and repair"
+      }
+    ],
+    "recovery-lab": [
+      {
+        "site": "hero-corp",
+        "path": "/what-we-do/recovery",
+        "title": "Recovery and repair"
+      },
+      {
+        "site": "hero-corp",
+        "path": "/company/headquarters",
+        "title": "Headquarters"
+      }
+    ],
+    "secure-receiving": [
+      {
+        "site": "hero-corp",
+        "path": "/company/headquarters",
+        "title": "Headquarters"
+      },
+      {
+        "site": "hero-corp",
+        "path": "/company/values",
+        "title": "Values"
+      },
+      {
+        "site": "hero-corp",
+        "path": "/what-we-do/field-assignments",
+        "title": "Field assignments"
+      }
+    ],
+    "receiving-crew": [
+      {
+        "site": "hero-corp",
+        "path": "/company/values",
+        "title": "Values"
+      },
+      {
+        "site": "hero-corp",
+        "path": "/company/headquarters",
+        "title": "Headquarters"
+      }
+    ],
+    "hero-corp-headquarters": [
+      {
+        "site": "hero-corp",
+        "path": "/company/headquarters",
+        "title": "Headquarters"
+      }
+    ],
+    "hero-corp-skyway": [
+      {
+        "site": "hero-corp",
+        "path": "/company/headquarters",
+        "title": "Headquarters"
+      }
+    ],
+    "directors-boardroom": [
+      {
+        "site": "hero-corp",
+        "path": "/company/headquarters",
+        "title": "Headquarters"
+      },
+      {
+        "site": "hero-corp",
+        "path": "/company/leadership",
+        "title": "Leadership"
+      }
+    ],
+    "retrieval-casket-and-key": [
+      {
+        "site": "hero-corp",
+        "path": "/company/values",
+        "title": "Values"
+      },
+      {
+        "site": "hero-corp",
+        "path": "/newsroom",
+        "title": "Company updates"
+      }
+    ],
+    "never-die-guy": [
+      {
+        "site": "hero-corp",
+        "path": "/what-we-do/field-assignments",
+        "title": "Field assignments"
+      }
+    ],
+    "keith-man": [
+      {
+        "site": "hero-corp",
+        "path": "/what-we-do/entertainment",
+        "title": "Public entertainment"
+      },
+      {
+        "site": "hero-corp",
+        "path": "/careers/benefits",
+        "title": "Benefits"
+      }
+    ],
+    "mr-kevin": [
+      {
+        "site": "hero-corp",
+        "path": "/what-we-do/entertainment",
+        "title": "Public entertainment"
+      },
+      {
+        "site": "hero-corp",
+        "path": "/careers/benefits",
+        "title": "Benefits"
+      }
+    ],
+    "stitch-up-girl": [
+      {
+        "site": "hero-corp",
+        "path": "/what-we-do/recovery",
+        "title": "Recovery and repair"
+      }
+    ],
+    "the-dying-saucer": [
+      {
+        "site": "hero-corp",
+        "path": "/what-we-do/entertainment",
+        "title": "Public entertainment"
+      },
+      {
+        "site": "hero-corp",
+        "path": "/responsibility/community",
+        "title": "Community"
+      },
+      {
+        "site": "hero-corp",
+        "path": "/newsroom",
+        "title": "Company updates"
+      }
+    ],
+    "waivers": [
+      {
+        "site": "hero-corp",
+        "path": "/responsibility/safety",
+        "title": "Safety"
+      }
+    ],
+    "jersey-city": [
+      {
+        "site": "hero-corp",
+        "path": "/company/history",
+        "title": "History"
+      }
+    ],
+    "fireworks-fans": [
+      {
+        "site": "hero-corp",
+        "path": "/responsibility/community",
+        "title": "Community"
+      }
+    ],
+    "camera-operator": [
+      {
+        "site": "hero-corp",
+        "path": "/newsroom/media-resources",
+        "title": "Media resources"
+      }
+    ],
+    "ticket-attendant": [
+      {
+        "site": "hero-corp",
+        "path": "/responsibility/safety",
+        "title": "Safety"
+      }
+    ],
+    "pier-repair-crew": [
+      {
+        "site": "hero-corp",
+        "path": "/responsibility/community",
+        "title": "Community"
+      },
+      {
+        "site": "hero-corp",
+        "path": "/newsroom",
+        "title": "Company updates"
+      }
+    ],
+    "clausen": [
+      {
+        "site": "hero-corp",
+        "path": "/company/leadership",
+        "title": "Leadership"
+      },
+      {
+        "site": "hero-corp",
+        "path": "/company/values",
+        "title": "Values"
+      }
+    ],
+    "infernal-filing": [
+      {
+        "site": "hero-corp",
+        "path": "/company/values",
+        "title": "Values"
+      }
+    ],
+    "the-penthouse": [
+      {
+        "site": "hero-corp",
+        "path": "/company/headquarters",
+        "title": "Headquarters"
+      }
+    ],
+    "receptionist": [
+      {
+        "site": "hero-corp",
+        "path": "/company/headquarters",
+        "title": "Headquarters"
+      }
+    ],
+    "security-guard": [
+      {
+        "site": "hero-corp",
+        "path": "/company/headquarters",
+        "title": "Headquarters"
+      }
+    ],
+    "point-pleasant-disaster": [
+      {
+        "site": "hero-corp",
+        "path": "/newsroom",
+        "title": "Company updates"
+      },
+      {
+        "site": "hero-corp",
+        "path": "/responsibility/safety",
+        "title": "Safety"
+      }
+    ],
+    "hell-gate": [
+      {
+        "site": "hero-corp",
+        "path": "/company/headquarters",
+        "title": "Headquarters"
+      },
+      {
+        "site": "hero-corp",
+        "path": "/company/leadership",
+        "title": "Leadership"
+      }
+    ]
+  }
+}

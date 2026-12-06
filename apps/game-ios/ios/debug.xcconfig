@@ -1,0 +1,4 @@
+// The app's identity (the bundle identifier and the name under the icon), typed once.
+#include "../Identity.xcconfig"
+
+CAPACITOR_DEBUG = true

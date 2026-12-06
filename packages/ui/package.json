@@ -1,0 +1,63 @@
+{
+  "name": "@neverdieguy/ui",
+  "version": "1.0.0",
+  "description": "React component library for the Never Die Guy design system (BONES), built on MUI",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "dev": "tsc --watch"
+  },
+  "dependencies": {
+    "@neverdieguy/tokens": "workspace:^"
+  },
+  "peerDependencies": {
+    "@emotion/react": ">=11",
+    "@emotion/styled": ">=11",
+    "@mui/icons-material": ">=7",
+    "@mui/material": ">=7",
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "devDependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.0",
+    "@figma/code-connect": "^1.4.8",
+    "@mui/icons-material": "^7.3.5",
+    "@mui/material": "^7.3.5",
+    "@types/react": "^19.1.6",
+    "react": "^19.1.0",
+    "typescript": "~6.0.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/frogmud/never-die-guy.git",
+    "directory": "packages/ui"
+  },
+  "homepage": "https://neverdie.design",
+  "keywords": [
+    "design-system",
+    "react",
+    "mui",
+    "never-die-guy",
+    "bones"
+  ],
+  "sideEffects": false
+}

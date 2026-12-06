@@ -1,0 +1,48 @@
+{
+  "name": "neverdieguy26",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "turbo dev --filter=@ndg/web...",
+    "dev:all": "turbo dev",
+    "dev:web": "pnpm --filter @ndg/web dev",
+    "dev:hero-corp": "pnpm --filter @ndg/hero-corp dev",
+    "dev:bones": "pnpm --filter @ndg/bones dev",
+    "build": "turbo build",
+    "build:web": "pnpm --filter @ndg/web build",
+    "build:offline": "pnpm --filter @ndg/web build:offline",
+    "typecheck": "turbo typecheck",
+    "test:dependencies": "node --test scripts/checks/dependency-compat.test.mjs",
+    "test:wiki": "node --import tsx --test scripts/wiki/hosted-art.test.ts scripts/wiki/reader.test.ts scripts/wiki/text.test.ts scripts/wiki/in-app-paths.test.mjs scripts/wiki/in-app.test.mjs scripts/wiki/page-numbers.test.mjs scripts/wiki/unresolved.test.mjs scripts/wiki/provenance.test.ts",
+    "test:wiki:sources": "node --import tsx --test scripts/wiki/content.test.mjs scripts/wiki/article-structure.test.ts scripts/wiki/assets.test.ts",
+    "test:web": "node --import tsx --test \"apps/web/src/**/*.test.ts\"",
+    "test:engine": "pnpm --filter @ndg/ai-engine test",
+    "test:hero-corp": "pnpm --filter @ndg/hero-corp test",
+    "test:bones": "node --import tsx --test \"apps/bones/src/**/*.test.ts\"",
+    "test:ios": "pnpm --filter @ndg/game-ios test",
+    "test:computer": "node --test apps/game-computer/package.test.mjs",
+    "test:brawler": "node --test apps/game-brawler/brawler.test.mjs",
+    "test": "pnpm test:dependencies && pnpm test:wiki && pnpm test:computer && pnpm test:brawler && pnpm test:web && pnpm test:engine && pnpm test:hero-corp && pnpm test:bones && pnpm test:ios",
+    "sim:eternal": "pnpm --filter @ndg/ai-engine sim:eternal",
+    "sim:canon:day": "pnpm --filter @ndg/ai-engine sim:canon:day",
+    "sim:canon:week": "pnpm --filter @ndg/ai-engine sim:canon:week",
+    "sim:canon:continue": "pnpm --filter @ndg/ai-engine sim:canon:continue",
+    "sim:canon:continue:month": "pnpm --filter @ndg/ai-engine sim:canon:continue:month",
+    "sim:canon:month": "pnpm --filter @ndg/ai-engine sim:canon:month",
+    "sim:extract": "pnpm --filter @ndg/ai-engine sim:extract",
+    "sim:chatter": "pnpm --filter @ndg/ai-engine sim:chatter",
+    "sim:year": "pnpm --filter @ndg/ai-engine sim:year",
+    "sim:year:run": "pnpm --filter @ndg/ai-engine sim:year:run",
+    "sim:year:extract": "pnpm --filter @ndg/ai-engine sim:year:extract"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0",
+    "turbo": "^2.9.14",
+    "typescript": "~6.0.3"
+  },
+  "engines": {
+    "node": ">=22.19.0 <23 || >=24"
+  },
+  "packageManager": "pnpm@11.8.0"
+}

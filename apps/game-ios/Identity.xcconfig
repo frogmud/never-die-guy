@@ -1,0 +1,10 @@
+// The app's identity, typed once. Xcode reads this file for both configurations
+// and capacitor.config.ts reads it for Capacitor.
+//
+// Both values are the creator's and both are placeholders until he gives them:
+// the bundle identifier is registered under the company's Apple Developer
+// membership and cannot change after the first upload, and the display name is
+// what the home screen shows under the icon (about 12 characters fit).
+
+NDG_BUNDLE_IDENTIFIER = placeholder.bundle.identifier
+NDG_DISPLAY_NAME = Placeholder

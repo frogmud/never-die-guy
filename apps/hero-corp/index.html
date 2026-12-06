@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/logos/ndg-skull-dome.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>HERO CORP</title>
+
+    <!-- Corporate document. The skull is the company mark. -->
+    <meta name="description" content="HERO CORP employs, dispatches, and recovers heroes. Field assignments, recovery and repair, and public entertainment." />
+    <link rel="canonical" href="https://herocorpusa.com" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="HERO CORP" />
+    <meta property="og:description" content="HERO CORP employs, dispatches, and recovers heroes." />
+    <meta property="og:url" content="https://herocorpusa.com" />
+    <meta property="og:site_name" content="HERO CORP" />
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="HERO CORP" />
+    <meta name="twitter:description" content="HERO CORP employs, dispatches, and recovers heroes." />
+
+    <!-- The company's own faces load from src/styles/ndg-faces.css (same origin). The body face is preloaded; scripts/fonts/ndg-suite/app.py writes its address with its file's hash, so the URL matches the CSS exactly. -->
+    <link rel="preload" href="/fonts/ndg/NDGSans-Regular.woff2?v=45870aed" as="font" type="font/woff2" crossorigin />
+
+    <script>
+      /*
+       * Paint the right ground colour before React mounts, so a visitor who
+       * chose dark does not get a white flash. Mirrors initialMode() in
+       * src/site/palette.ts: saved preference, else light.
+       */
+      (function () {
+        var mode = 'light';
+        try {
+          var saved = window.localStorage.getItem('hero-corp-mode');
+          if (saved === 'light' || saved === 'dark') {
+            mode = saved;
+          }
+        } catch (e) {
+          /* storage unavailable, keep the default */
+        }
+        var bg = mode === 'light' ? '#ffffff' : '#000000';
+        document.documentElement.style.backgroundColor = bg;
+      })();
+    </script>
+    <style>
+      html, body, #root { height: 100%; }
+      body { margin: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,44 @@
+{
+  "name": "@neverdieguy/tokens",
+  "version": "1.0.0",
+  "description": "Canonical design tokens for the Never Die Guy design system (BONES)",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "dev": "tsc --watch"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/frogmud/never-die-guy.git",
+    "directory": "packages/tokens"
+  },
+  "homepage": "https://neverdie.design",
+  "keywords": [
+    "design-tokens",
+    "design-system",
+    "never-die-guy",
+    "bones"
+  ]
+}

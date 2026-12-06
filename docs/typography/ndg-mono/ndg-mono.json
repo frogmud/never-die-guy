@@ -1,0 +1,62 @@
+{
+  "family": "NDG Mono",
+  "version": "0.400",
+  "unitsPerEm": 1000,
+  "line": {
+    "ascender": 958,
+    "descender": -242,
+    "lineGap": 0
+  },
+  "heights": {
+    "cap": 715,
+    "xHeight": 510
+  },
+  "cuts": [
+    {
+      "family": "NDG Mono",
+      "style": "Regular",
+      "weight": 400,
+      "italic": false,
+      "psName": "NDGMono-Regular",
+      "stem": 80,
+      "bar": 70.4,
+      "glyphs": 210,
+      "codePoints": 211,
+      "kernPairs": 0,
+      "covers": "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~¡¢£¥§©«®°±¶·»¿ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖ×ÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõö÷ùúûüýÿı‐–—‘’‚“”„†‡•…′″‹›€™←↑→↓↗−∞≈≠≤≥★☆☠♠♣♥♦⚀⚁⚂⚃⚄⚅✓✗",
+      "files": {
+        "NDGMono-Regular.ttf": {
+          "bytes": 25536,
+          "sha256": "e48957718cf82aafc2b10cd9454a1ee8f77e8e9371d27f4dbcecfd98425740b3"
+        },
+        "NDGMono-Regular.woff2": {
+          "bytes": 9076,
+          "sha256": "47f472b5b2fc99f1a8783a44b6d7a54a353ba4198d8dfedd54e3184b397875da"
+        }
+      }
+    },
+    {
+      "family": "NDG Mono",
+      "style": "Medium",
+      "weight": 500,
+      "italic": false,
+      "psName": "NDGMono-Medium",
+      "stem": 96,
+      "bar": 84.5,
+      "glyphs": 210,
+      "codePoints": 211,
+      "kernPairs": 0,
+      "covers": "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~¡¢£¥§©«®°±¶·»¿ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖ×ÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõö÷ùúûüýÿı‐–—‘’‚“”„†‡•…′″‹›€™←↑→↓↗−∞≈≠≤≥★☆☠♠♣♥♦⚀⚁⚂⚃⚄⚅✓✗",
+      "files": {
+        "NDGMono-Medium.ttf": {
+          "bytes": 25424,
+          "sha256": "e4bcfa525c18140166a0fef5e8bb40dfa10bfa22b5c55416be2e8a2d86a6e052"
+        },
+        "NDGMono-Medium.woff2": {
+          "bytes": 9040,
+          "sha256": "0f524713f8558c41a12c4e333e758d2298c8ed5f824959ac3964b730b36684d6"
+        }
+      }
+    }
+  ]
+}

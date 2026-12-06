@@ -1,0 +1,36 @@
+{
+  "name": "@ndg/web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "build:offline": "node ../game-computer/offline-build.mjs",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.0",
+    "@mui/icons-material": "^7.3.5",
+    "@mui/material": "^7.3.5",
+    "@ndg/ai-engine": "workspace:*",
+    "@neverdieguy/tokens": "workspace:*",
+    "@neverdieguy/ui": "workspace:*",
+    "@vercel/analytics": "^2.0.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-router-dom": "^7.18.2"
+  },
+  "devDependencies": {
+    "@figma/code-connect": "^1.4.8",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.1.6",
+    "@types/react-dom": "^19.1.5",
+    "@vitejs/plugin-react": "^5.2.0",
+    "jsdom": "^31.0.1",
+    "typescript": "~6.0.3",
+    "vite": "^7.3.8"
+  }
+}

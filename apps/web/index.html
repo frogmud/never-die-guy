@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" style="background-color: #0a0a0a;">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/logos/ndg-skull-dome.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>NEVER DIE GUY</title>
+
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="A hand drawn comic, free to read in your browser, and the dice game that came out of it." />
+    <meta name="keywords" content="comic, webcomic, indie comic, dice game, browser game" />
+    <meta name="author" content="K.M. Prendergast" />
+    <link rel="canonical" href="https://neverdieguy.com" />
+
+    <!-- Open Graph (Facebook, Discord, etc.) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="NEVER DIE GUY" />
+    <meta property="og:description" content="A hand drawn comic, free to read in your browser, and the dice game that came out of it." />
+    <meta property="og:image" content="/logos/ndg-skull-dome.svg" />
+    <meta property="og:url" content="https://neverdieguy.com" />
+    <meta property="og:site_name" content="NEVER DIE GUY" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="NEVER DIE GUY" />
+    <meta name="twitter:description" content="A hand drawn comic, free to read in your browser, and the dice game that came out of it." />
+    <meta name="twitter:image" content="/logos/ndg-skull-dome.svg" />
+
+    <!-- Theme Color -->
+    <meta name="theme-color" content="#0a0a0a" />
+
+    <link rel="preload" href="/logos/ndg-skull-dome.svg" as="image" />
+    <!-- The wordmarks are CSS backgrounds and a React img, found only after the
+         bundle runs. The chrome draws them without the TM (the sidebar's stacked
+         one on a desktop, the horizontal one in the phone's top bar), since the
+         TM falls under its minimum size there; the home page's title keeps it. -->
+    <link rel="preload" href="/logos/never-die-guy-stacked-tm-white.svg" as="image" />
+    <link rel="preload" href="/logos/never-die-guy-stacked-white.svg" as="image" media="(min-width: 769px)" />
+    <link rel="preload" href="/logos/never-die-guy-horizontal-white.svg" as="image" media="(max-width: 768px)" />
+    <!-- The company's own faces load from src/styles/ndg-faces.css (same origin, no font CDN).
+         These four are on every first screen and are preloaded: Regular, Medium and Semibold
+         for the shell, and the pixel face. scripts/fonts/ndg-suite/app.py writes each address
+         with its file's hash, so the URLs match the CSS exactly. -->
+    <link rel="preload" href="/fonts/ndg/NDGSans-Regular.woff2?v=45870aed" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/ndg/NDGSans-Medium.woff2?v=67d93d21" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/ndg/NDGSans-Semibold.woff2?v=be79c505" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/ndg/NDGPixel-Bold.woff2?v=ac785977" as="font" type="font/woff2" crossorigin />
+    <style>
+      /* The previous pixel face, kept declared as the fallback behind NDG Pixel
+         (see tokens.fonts.gaming). Not preloaded: it is fetched only if it is used. */
+      @font-face {
+        font-family: 'm6x11plus';
+        src: url('/fonts/m6x11plus.ttf') format('truetype');
+        font-weight: normal;
+        font-style: normal;
+        font-display: swap;
+      }
+      /*
+       * First paint, before React mounts.
+       *
+       * Deliberately layout-neutral: a ground colour and a centred mark, no fake
+       * sidebar, no fake nav, no fake cards. A skeleton that mimics the real
+       * chrome is a second source of truth and drifts the moment the nav
+       * changes, which is exactly what happened to the version this replaces.
+       */
+      @keyframes ndg-boot-pulse {
+        0%, 100% { opacity: 0.25; }
+        50% { opacity: 0.6; }
+      }
+      .ndg-boot {
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #0a0a0a;
+      }
+      .ndg-boot img {
+        width: 56px;
+        height: 56px;
+        animation: ndg-boot-pulse 1.4s ease-in-out infinite;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .ndg-boot img { animation: none; opacity: 0.5; }
+      }
+      /* The stored Reduced motion choice too: the script below puts the class
+         on <html> before paint (P6 in the second review, October 17, 2026). */
+      .reduced-motion .ndg-boot img { animation: none; opacity: 0.5; }
+    </style>
+    <!-- JSON-LD Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "VideoGame",
+      "name": "NEVER DIE GUY",
+      "url": "https://neverdieguy.com",
+      "description": "A hand drawn comic, free to read in your browser, and the dice game that came out of it.",
+      "genre": ["Arcade", "Dice Game", "Browser Game"],
+      "gamePlatform": "Web Browser",
+      "applicationCategory": "Game",
+      "creator": {
+        "@type": "Person",
+        "name": "K.M. Prendergast"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "kev.studio",
+        "legalName": "Kevin Grzejka Design LLC",
+        "url": "https://kev.studio"
+      }
+    }
+    </script>
+
+    <!-- FOUC Prevention: Apply user settings before React hydration. Text size
+         is the preset nearest the stored percentage, or nearest what an earlier
+         build's record drew: the rule in src/utils/text-size.ts. Reduced
+         motion is the stored choice (motion, or a legacy reducedMotion: true),
+         else the system's setting: the rule in src/utils/motion.ts. Installed
+         is the window's display mode or Safari's own word for a page opened
+         from the home screen: the rule in src/utils/installed.ts. -->
+    <script>
+      (function() {
+        var cl = document.documentElement.classList;
+        var s = {};
+        try { s = JSON.parse(localStorage.getItem('ndg_settings') || '{}') || {}; } catch(e) {}
+        try {
+          var sizes = { large: 'text-large', 'extra-large': 'text-extra-large' };
+          var scales = { 'default': 100, large: 120, 'extra-large': 140 };
+          var scale = typeof s.textScale === 'number' && s.textScale > 0 ? s.textScale
+            : s.textSize === 'default' ? 0 : s.textSize === 'compact' ? 90 : s.textSize === 'large' ? 120 : s.textSize === 'extra-large' ? 140
+            : s.largeText === true ? 120 : 0;
+          var size = 'default';
+          if (scale) for (var name in scales) {
+            var gap = Math.abs(scales[name] - scale), held = Math.abs(scales[size] - scale);
+            if (gap < held || (gap === held && scales[name] > scales[size])) size = name;
+          }
+          if (sizes[size]) cl.add(sizes[size]);
+          var reduce = s.motion === 'reduced' || s.motion === 'full'
+            ? s.motion === 'reduced'
+            : s.reducedMotion === true || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (reduce) cl.add('reduced-motion');
+        } catch(e) {}
+        try {
+          if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) cl.add('installed');
+        } catch(e) {}
+      })();
+    </script>
+  </head>
+  <body style="background-color: #0a0a0a; margin: 0;">
+    <div id="root" style="background-color: #0a0a0a; min-height: 100vh;">
+      <div class="ndg-boot" aria-hidden="true">
+        <img src="/logos/ndg-skull-dome.svg" alt="" />
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

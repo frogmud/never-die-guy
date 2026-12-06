@@ -1,0 +1,232 @@
+{
+  "$comment": "Equipment slots per traveler article, one per paragraph of the Equipment section in reading order; content.test.mjs holds the counts equal. Each slot names its subject and the reader spread the paragraph cites. A slot with image, width and height (a packaged file under apps/web/public) shows that image; a slot without one shows the ArtworkPlaceholder with the subject and page, so the hole names what fills it. Cover art is never repeated here.",
+  "section": "equipment",
+  "articles": [
+    {
+      "article": "/wiki/travelers/never-die-guy",
+      "assets": [
+        {
+          "id": "ndg-retrieval-casket",
+          "subject": "NDG's retrieval casket",
+          "sourceSpread": "v1-012",
+          "image": "/assets/wiki/equipment/ndg-retrieval-casket.webp",
+          "width": 1159,
+          "height": 869
+        },
+        {
+          "id": "ndg-sunglasses",
+          "subject": "NDG's sunglasses",
+          "image": "/assets/wiki/equipment/ndg-sunglasses.webp",
+          "width": 1193,
+          "height": 895
+        },
+        {
+          "id": "ndg-return-anchor",
+          "subject": "NDG's return anchor",
+          "image": "/assets/wiki/equipment/ndg-return-anchor.webp",
+          "width": 955,
+          "height": 716
+        },
+        {
+          "id": "ndg-casket-arm",
+          "subject": "NDG's casket arm",
+          "image": "/assets/wiki/equipment/ndg-casket-arm.webp",
+          "width": 1200,
+          "height": 900,
+          "full": "/assets/wiki/equipment/ndg-casket-arm-full.webp",
+          "fullWidth": 1415,
+          "fullHeight": 1061
+        }
+      ]
+    },
+    {
+      "article": "/wiki/travelers/keith-man",
+      "assets": [
+        {
+          "id": "keith-top-hat",
+          "subject": "Keith's top hat",
+          "sourceSpread": "v1-016",
+          "image": "/assets/wiki/equipment/keith-top-hat.webp",
+          "width": 1163,
+          "height": 872
+        },
+        {
+          "id": "keith-respirator",
+          "subject": "Keith's respirator",
+          "sourceSpread": "v1-017",
+          "image": "/assets/wiki/equipment/keith-respirator.webp",
+          "width": 1176,
+          "height": 882
+        },
+        {
+          "id": "keith-k-chain",
+          "subject": "Keith's K chain",
+          "sourceSpread": "v1-017",
+          "image": "/assets/wiki/equipment/keith-k-chain.webp",
+          "width": 1200,
+          "height": 900,
+          "full": "/assets/wiki/equipment/keith-k-chain-full.webp",
+          "fullWidth": 1253,
+          "fullHeight": 940
+        },
+        {
+          "id": "keith-cannon-leg",
+          "subject": "Keith's cannon leg",
+          "image": "/assets/wiki/equipment/keith-cannon-leg.webp",
+          "width": 1200,
+          "height": 900,
+          "full": "/assets/wiki/equipment/keith-cannon-leg-full.webp",
+          "fullWidth": 1403,
+          "fullHeight": 1052
+        }
+      ]
+    },
+    {
+      "article": "/wiki/travelers/mr-kevin",
+      "assets": [
+        {
+          "id": "kevin-glasses",
+          "subject": "Mr. Kevin's glasses",
+          "sourceSpread": "v1-058",
+          "image": "/assets/wiki/equipment/kevin-glasses.webp",
+          "width": 1046,
+          "height": 785
+        },
+        {
+          "id": "kevin-cape",
+          "subject": "Mr. Kevin's cape and K clasp",
+          "sourceSpread": "v1-058",
+          "image": "/assets/wiki/equipment/kevin-cape.webp",
+          "width": 1200,
+          "height": 900,
+          "full": "/assets/wiki/equipment/kevin-cape-full.webp",
+          "fullWidth": 1295,
+          "fullHeight": 971
+        },
+        {
+          "id": "kevin-k-chain",
+          "subject": "Mr. Kevin's K chain",
+          "sourceSpread": "v1-058",
+          "image": "/assets/wiki/equipment/kevin-k-chain.webp",
+          "width": 1160,
+          "height": 870
+        }
+      ]
+    },
+    {
+      "article": "/wiki/travelers/stitch-up-girl",
+      "assets": [
+        {
+          "id": "stitch-thread",
+          "subject": "Stitch-Up Girl's thread",
+          "sourceSpread": "v1-056",
+          "image": "/assets/wiki/equipment/stitch-thread.webp",
+          "width": 1200,
+          "height": 900,
+          "full": "/assets/wiki/equipment/stitch-thread-full.webp",
+          "fullWidth": 1289,
+          "fullHeight": 967
+        },
+        {
+          "id": "stitch-bag",
+          "subject": "Stitch-Up Girl's bag",
+          "sourceSpread": "v1-078",
+          "image": "/assets/wiki/equipment/stitch-bag.webp",
+          "width": 1200,
+          "height": 900,
+          "full": "/assets/wiki/equipment/stitch-bag-full.webp",
+          "fullWidth": 1331,
+          "fullHeight": 998
+        },
+        {
+          "id": "stitch-cigarettes",
+          "subject": "Stitch-Up Girl's cigarettes",
+          "sourceSpread": "v1-127",
+          "image": "/assets/wiki/equipment/stitch-cigarettes.webp",
+          "width": 1200,
+          "height": 900,
+          "full": "/assets/wiki/equipment/stitch-cigarettes-full.webp",
+          "fullWidth": 1365,
+          "fullHeight": 1024
+        },
+        {
+          "id": "stitch-needle",
+          "subject": "Stitch-Up Girl's needle",
+          "image": "/assets/wiki/equipment/stitch-needle.webp",
+          "width": 1200,
+          "height": 900,
+          "full": "/assets/wiki/equipment/stitch-needle-full.webp",
+          "fullWidth": 1424,
+          "fullHeight": 1068
+        },
+        {
+          "id": "stitch-wraps",
+          "subject": "Stitch-Up Girl's wraps",
+          "image": "/assets/wiki/equipment/stitch-wraps.webp",
+          "width": 1200,
+          "height": 900,
+          "full": "/assets/wiki/equipment/stitch-wraps-full.webp",
+          "fullWidth": 1388,
+          "fullHeight": 1041
+        }
+      ]
+    },
+    {
+      "article": "/wiki/travelers/the-general",
+      "assets": [
+        {
+          "id": "general-hat",
+          "subject": "The General's hat",
+          "sourceSpread": "v1-068",
+          "image": "/assets/wiki/equipment/general-hat.webp",
+          "width": 1200,
+          "height": 900,
+          "full": "/assets/wiki/equipment/general-hat-full.webp",
+          "fullWidth": 1207,
+          "fullHeight": 905
+        },
+        {
+          "id": "general-badge",
+          "subject": "The General's badge",
+          "image": "/assets/wiki/equipment/general-badge.webp",
+          "width": 1061,
+          "height": 796
+        },
+        {
+          "id": "general-mug",
+          "subject": "The General's mug",
+          "image": "/assets/wiki/equipment/general-mug.webp",
+          "width": 1200,
+          "height": 900,
+          "full": "/assets/wiki/equipment/general-mug-full.webp",
+          "fullWidth": 1213,
+          "fullHeight": 910
+        }
+      ]
+    },
+    {
+      "article": "/wiki/travelers/clausen",
+      "assets": [
+        {
+          "id": "clausen-suitcase",
+          "subject": "Clausen's suitcase",
+          "sourceSpread": "v1-074",
+          "image": "/assets/wiki/equipment/clausen-suitcase.webp",
+          "width": 1200,
+          "height": 900,
+          "full": "/assets/wiki/equipment/clausen-suitcase-full.webp",
+          "fullWidth": 1571,
+          "fullHeight": 1178
+        },
+        {
+          "id": "clausen-phone",
+          "subject": "Clausen's phone",
+          "sourceSpread": "v1-106",
+          "image": "/assets/wiki/equipment/clausen-phone.webp",
+          "width": 1168,
+          "height": 876
+        }
+      ]
+    }
+  ]
+}

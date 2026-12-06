@@ -1,0 +1,24 @@
+/*
+ * NDG type tokens: the semantic family and weight contract for CSS.
+ * Mirrors tokens.fonts in @neverdieguy/tokens (the TS side); keep the two in
+ * step. The aliases this app sets text in are declared by src/styles/ndg-faces.css:
+ * the company's own faces (docs/typography/ndg-suite-plan.md). Fallbacks keep the page readable if a
+ * face does not arrive; they do not try to match line breaks.
+ */
+:root {
+  --font-ui: "NDG Sans", Arial, Helvetica, sans-serif;
+  --font-mono: "NDG Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+
+  /* Semantic weights, mapped to the cuts that actually ship. The UI face has
+     no 700: bold is Semibold 600, and a 700 request resolves to it. */
+  --font-weight-book: 350; /* body and caption */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 600;
+}
+
+/* No faux bold or faux italic anywhere: a missing emphasis cut shows as the
+   nearest real cut, never as a synthesized one. */
+html {
+  font-synthesis: none;
+}

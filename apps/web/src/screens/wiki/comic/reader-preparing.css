@@ -1,0 +1,37 @@
+.book-preparing {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(28, 28, 30, 0.94);
+  color: var(--book-text);
+}
+.book-preparing--page {
+  position: fixed;
+  z-index: 1300;
+}
+.book-preparing strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+.book-preparing > span:not(.book-preparing__track) {
+  color: var(--book-muted);
+  font-size: 12px;
+}
+.book-preparing__track {
+  width: min(240px, calc(100vw - 64px));
+  height: 2px;
+  margin-top: 6px;
+  overflow: hidden;
+  background: var(--book-line);
+}
+.book-preparing__track > span {
+  display: block;
+  height: 100%;
+  background: var(--book-text);
+  transition: width 120ms linear;
+}

@@ -1,0 +1,182 @@
+name: iOS
+
+# The iPhone app (apps/game-ios): a Capacitor shell over the standalone web
+# build. The creator's machine has no Xcode, so this runner is where the app
+# is built: every run builds the web source's ios target, copies it into the
+# Xcode project and builds the app unsigned for the simulator, then opens it
+# in one and keeps a screenshot. The app and the screenshot are the run's
+# artifacts.
+#
+# The TestFlight steps at the end run only on main (a merge, or a manual run
+# there), and only when the signing secrets exist (APP_STORE_CONNECT_KEY_ID,
+# APP_STORE_CONNECT_ISSUER_ID, APP_STORE_CONNECT_PRIVATE_KEY, APPLE_TEAM_ID).
+# Until the company has an Apple Developer Program membership none do, and
+# the steps are skipped. They have never run: apps/game-ios/README.md says
+# what the creator supplies and what to expect of the first run.
+#
+# macOS minutes cost ten times Linux ones on a private repository, and in
+# November 2026 this workflow spent the month's allowance: every job in the
+# repository was refused until it reset. So it runs only when asked for
+# (Actions, iOS, Run workflow, or `gh workflow run ios.yml`), on a branch for a
+# look or on main for the build that would go to TestFlight. Run it after a
+# change to the app, the standalone game, the table or the reader, and on main
+# after the merge that releases an issue guide, since that build carries the
+# comic. Nothing runs it for you.
+
+on:
+  workflow_dispatch:
+    inputs:
+      staging:
+        description: Build from the staging snapshot, for a look (its shelf has the book, so the comic's pages go in)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PROJECT: apps/game-ios/ios/App/App.xcodeproj
+  DERIVED: ${{ github.workspace }}/build/ios
+
+jobs:
+  app:
+    name: The app, unsigned, in a simulator
+    # Capacitor 8 needs Xcode 26.
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install reviewed dependency graph
+        run: pnpm install --frozen-lockfile
+      - name: Build the packages the web source reads
+        run: |
+          pnpm --filter @neverdieguy/tokens build
+          pnpm --filter @neverdieguy/ui build
+          pnpm --filter @ndg/ai-engine build
+      - name: Check the shell
+        run: pnpm test:ios
+      - name: Build the game for the app
+        # The comic goes in when the build's shelf has a book, by the computer download's own rule. A pull
+        # request's build is a preview and reads the staging snapshot, whose shelf has the book. A build from
+        # main reads the release channel, as the site does: the game alone until an issue guide is released,
+        # and the comic with it from that day. A manual run can ask for staging.
+        env:
+          NDG_WIKI_CHANNEL: ${{ (github.event_name == 'pull_request' || inputs.staging == true) && 'staging' || 'release' }}
+        run: pnpm --filter @ndg/game-ios web
+      - name: Copy it into the Xcode project
+        run: pnpm --filter @ndg/game-ios sync
+      - name: Build for the simulator, unsigned
+        run: |
+          xcodebuild -version
+          xcodebuild -project "$PROJECT" -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$DERIVED" CODE_SIGNING_ALLOWED=NO build
+          ditto -c -k --keepParent "$DERIVED/Build/Products/Debug-iphonesimulator/App.app" never-die-guy-simulator.zip
+      - name: Open it in a simulator and keep what it shows
+        run: |
+          app="$DERIVED/Build/Products/Debug-iphonesimulator/App.app"
+          bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
+          # The newest iPhone this runner's Xcode has, whatever it is called this year.
+          device=$(xcrun simctl list devices available --json | node -e '
+            const { devices } = JSON.parse(require("fs").readFileSync(0, "utf8"));
+            const phones = Object.entries(devices)
+              .filter(([runtime]) => runtime.includes("iOS"))
+              .sort(([a], [b]) => b.localeCompare(a, "en", { numeric: true }))
+              .flatMap(([, list]) => list.filter((d) => d.name.startsWith("iPhone")));
+            const pick = phones.find((d) => / Pro$/.test(d.name)) ?? phones[0];
+            if (!pick) process.exit(1);
+            require("fs").writeFileSync("simulator-device.txt", pick.name);
+            console.log(pick.udid);')
+          xcrun simctl boot "$device"
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" "$app"
+          xcrun simctl launch "$device" "$bundle"
+          sleep 15
+          xcrun simctl io "$device" screenshot simulator-start.png
+          xcrun simctl shutdown "$device"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: never-die-guy-ios-simulator
+          path: |
+            never-die-guy-simulator.zip
+            simulator-start.png
+          if-no-files-found: warn
+          retention-days: 14
+
+      # ---------------------------------------------------------------- TestFlight
+      - name: Is there anything to sign with?
+        id: signing
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -n "$KEY_ID" ] && [ -n "$ISSUER_ID" ] && [ -n "$PRIVATE_KEY" ] && [ -n "$TEAM_ID" ]; then
+            if grep -q '^NDG_BUNDLE_IDENTIFIER = placeholder\.' apps/game-ios/Identity.xcconfig; then
+              echo "::error::The signing secrets exist but apps/game-ios/Identity.xcconfig still holds the placeholder bundle identifier."
+              exit 1
+            fi
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No signing secrets: the TestFlight steps are skipped."
+          fi
+      - name: Archive, signed by the company's team
+        if: steps.signing.outputs.ready == 'true'
+        env:
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          printf '%s' "$PRIVATE_KEY" > "$RUNNER_TEMP/keys/AuthKey_$KEY_ID.p8"
+          # The version is the game's own; the build number is this run's, so each upload is a new build.
+          version=$(node -p "require('./apps/web/package.json').version")
+          xcodebuild -project "$PROJECT" -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath "$DERIVED" \
+            -archivePath "$RUNNER_TEMP/NeverDieGuy.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$KEY_ID.p8" \
+            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID" \
+            DEVELOPMENT_TEAM="$TEAM_ID" MARKETING_VERSION="$version" CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            archive
+      - name: Upload to TestFlight
+        if: steps.signing.outputs.ready == 'true'
+        env:
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+        run: |
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/NeverDieGuy.xcarchive" \
+            -exportOptionsPlist apps/game-ios/ios/ExportOptions.plist -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$KEY_ID.p8" \
+            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID"
+      - name: Remove the key
+        if: always() && steps.signing.outputs.ready == 'true'
+        run: rm -rf "$RUNNER_TEMP/keys"
+
+      # ---------------------------------------------------------------- for whoever reads the log
+      - name: What ran, and what the screenshot says
+        # A cloud session can read this log and cannot download the artifact, so the screenshot is read here:
+        # its words, where each sits, and the ground's colour (scripts/read-screenshot.swift).
+        if: always()
+        continue-on-error: true
+        run: |
+          xcodebuild -version | tr '\n' ' '; echo
+          echo "simulator: $(cat simulator-device.txt 2>/dev/null || echo none)"
+          du -sh "$DERIVED/Build/Products/Debug-iphonesimulator/App.app" 2>/dev/null || true
+          if [ -f simulator-start.png ]; then
+            swift apps/game-ios/scripts/read-screenshot.swift simulator-start.png 3
+          fi

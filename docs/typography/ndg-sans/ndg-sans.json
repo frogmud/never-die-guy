@@ -1,0 +1,200 @@
+{
+  "family": "NDG Sans",
+  "version": "0.600",
+  "unitsPerEm": 1000,
+  "line": {
+    "ascender": 958,
+    "descender": -242,
+    "lineGap": 0
+  },
+  "heights": {
+    "cap": 715,
+    "xHeight": 510
+  },
+  "cuts": [
+    {
+      "family": "NDG Sans",
+      "style": "Light",
+      "weight": 300,
+      "italic": false,
+      "psName": "NDGSans-Light",
+      "stem": 65,
+      "bar": 56.5,
+      "glyphs": 211,
+      "codePoints": 211,
+      "kernPairs": 1793,
+      "covers": "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~¡¢£¥§©«®°±¶·»¿ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖ×ÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõö÷ùúûüýÿı‐–—‘’‚“”„†‡•…′″‹›€™←↑→↓↗−∞≈≠≤≥★☆☠♠♣♥♦⚀⚁⚂⚃⚄⚅✓✗",
+      "files": {
+        "NDGSans-Light.ttf": {
+          "bytes": 33888,
+          "sha256": "857e0942abb31bf4717ac01028c70f518124f770cf6ba6829e00bc242e811dd5"
+        },
+        "NDGSans-Light.woff2": {
+          "bytes": 11688,
+          "sha256": "3c7227a61a53f41d795b25ad47113ec8950c55372979eb3c142926d98785695e"
+        }
+      }
+    },
+    {
+      "family": "NDG Sans",
+      "style": "Book",
+      "weight": 350,
+      "italic": false,
+      "psName": "NDGSans-Book",
+      "stem": 75,
+      "bar": 65.2,
+      "glyphs": 211,
+      "codePoints": 211,
+      "kernPairs": 1810,
+      "covers": "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~¡¢£¥§©«®°±¶·»¿ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖ×ÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõö÷ùúûüýÿı‐–—‘’‚“”„†‡•…′″‹›€™←↑→↓↗−∞≈≠≤≥★☆☠♠♣♥♦⚀⚁⚂⚃⚄⚅✓✗",
+      "files": {
+        "NDGSans-Book.ttf": {
+          "bytes": 33580,
+          "sha256": "d91f587058f3b81a3d092ace8fa3a9cd0941ae8e2317c3a1896a0b1182b06625"
+        },
+        "NDGSans-Book.woff2": {
+          "bytes": 11680,
+          "sha256": "0bf0e3d8c7443f238609e643246d3ae726f9898e75823458d3a364a789b97165"
+        }
+      }
+    },
+    {
+      "family": "NDG Sans",
+      "style": "Regular",
+      "weight": 400,
+      "italic": false,
+      "psName": "NDGSans-Regular",
+      "stem": 80,
+      "bar": 69.6,
+      "glyphs": 211,
+      "codePoints": 211,
+      "kernPairs": 1771,
+      "covers": "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~¡¢£¥§©«®°±¶·»¿ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖ×ÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõö÷ùúûüýÿı‐–—‘’‚“”„†‡•…′″‹›€™←↑→↓↗−∞≈≠≤≥★☆☠♠♣♥♦⚀⚁⚂⚃⚄⚅✓✗",
+      "files": {
+        "NDGSans-Regular.ttf": {
+          "bytes": 33512,
+          "sha256": "887c45589dd944b2c3abc23aa8d28e156d5ca16c1b376bfc388092ed55ebbab5"
+        },
+        "NDGSans-Regular.woff2": {
+          "bytes": 11676,
+          "sha256": "45870aed8c6e4aebfcec9d1a5678dc5be8cf940ebc330297bd30bc59270ac183"
+        }
+      }
+    },
+    {
+      "family": "NDG Sans",
+      "style": "Medium",
+      "weight": 500,
+      "italic": false,
+      "psName": "NDGSans-Medium",
+      "stem": 92,
+      "bar": 80.0,
+      "glyphs": 211,
+      "codePoints": 211,
+      "kernPairs": 1738,
+      "covers": "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~¡¢£¥§©«®°±¶·»¿ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖ×ÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõö÷ùúûüýÿı‐–—‘’‚“”„†‡•…′″‹›€™←↑→↓↗−∞≈≠≤≥★☆☠♠♣♥♦⚀⚁⚂⚃⚄⚅✓✗",
+      "files": {
+        "NDGSans-Medium.ttf": {
+          "bytes": 33380,
+          "sha256": "6e9f2dca0fbf57dfc331242ce796e4a4ed0c6e0963f9649340d233fff98fa534"
+        },
+        "NDGSans-Medium.woff2": {
+          "bytes": 11592,
+          "sha256": "67d93d21755540cb90b30afdde172f2d55d7463e34f7ff7c27d5064379c09f5c"
+        }
+      }
+    },
+    {
+      "family": "NDG Sans",
+      "style": "Semibold",
+      "weight": 600,
+      "italic": false,
+      "psName": "NDGSans-Semibold",
+      "stem": 108,
+      "bar": 94.0,
+      "glyphs": 211,
+      "codePoints": 211,
+      "kernPairs": 1757,
+      "covers": "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~¡¢£¥§©«®°±¶·»¿ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖ×ÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõö÷ùúûüýÿı‐–—‘’‚“”„†‡•…′″‹›€™←↑→↓↗−∞≈≠≤≥★☆☠♠♣♥♦⚀⚁⚂⚃⚄⚅✓✗",
+      "files": {
+        "NDGSans-Semibold.ttf": {
+          "bytes": 33096,
+          "sha256": "5f4bfcf84cb31a34b9057cd524801cc8bd93602c22575f5188be0a2014a6459e"
+        },
+        "NDGSans-Semibold.woff2": {
+          "bytes": 11556,
+          "sha256": "be79c5058f745426a440dea7564036111f3a10112c6db2b300e065728aa9e82b"
+        }
+      }
+    },
+    {
+      "family": "NDG Sans",
+      "style": "Light Italic",
+      "weight": 300,
+      "italic": true,
+      "psName": "NDGSans-LightItalic",
+      "stem": 65,
+      "bar": 56.5,
+      "glyphs": 211,
+      "codePoints": 211,
+      "kernPairs": 1804,
+      "covers": "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~¡¢£¥§©«®°±¶·»¿ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖ×ÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõö÷ùúûüýÿı‐–—‘’‚“”„†‡•…′″‹›€™←↑→↓↗−∞≈≠≤≥★☆☠♠♣♥♦⚀⚁⚂⚃⚄⚅✓✗",
+      "files": {
+        "NDGSans-LightItalic.ttf": {
+          "bytes": 35216,
+          "sha256": "f9a1d1560ee18bcccb4d7b71c200599c7db4d50a3e87d9bb9335835ae985c4e6"
+        },
+        "NDGSans-LightItalic.woff2": {
+          "bytes": 12312,
+          "sha256": "34359dd0e8a3988def9586d84924e26b86b1ee032ac098c76fb78d40e0bcd447"
+        }
+      }
+    },
+    {
+      "family": "NDG Sans",
+      "style": "Book Italic",
+      "weight": 350,
+      "italic": true,
+      "psName": "NDGSans-BookItalic",
+      "stem": 75,
+      "bar": 65.2,
+      "glyphs": 211,
+      "codePoints": 211,
+      "kernPairs": 1790,
+      "covers": "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~¡¢£¥§©«®°±¶·»¿ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖ×ÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõö÷ùúûüýÿı‐–—‘’‚“”„†‡•…′″‹›€™←↑→↓↗−∞≈≠≤≥★☆☠♠♣♥♦⚀⚁⚂⚃⚄⚅✓✗",
+      "files": {
+        "NDGSans-BookItalic.ttf": {
+          "bytes": 35084,
+          "sha256": "181cc56bf5f82c9112506a88cd5f69b9c3d633111ada08eb4d6ab2e94f027811"
+        },
+        "NDGSans-BookItalic.woff2": {
+          "bytes": 12216,
+          "sha256": "a683c49b458deea2b6739e1e46c227ba495abdcf9f25119cc8f5e0ffd7c44cb4"
+        }
+      }
+    },
+    {
+      "family": "NDG Sans",
+      "style": "Italic",
+      "weight": 400,
+      "italic": true,
+      "psName": "NDGSans-Italic",
+      "stem": 80,
+      "bar": 69.6,
+      "glyphs": 211,
+      "codePoints": 211,
+      "kernPairs": 1768,
+      "covers": "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~¡¢£¥§©«®°±¶·»¿ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖ×ÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõö÷ùúûüýÿı‐–—‘’‚“”„†‡•…′″‹›€™←↑→↓↗−∞≈≠≤≥★☆☠♠♣♥♦⚀⚁⚂⚃⚄⚅✓✗",
+      "files": {
+        "NDGSans-Italic.ttf": {
+          "bytes": 34832,
+          "sha256": "a56cae6e5a99d9bca2cf7881df504865528b1cd91fc4689b7bc3a0c6041f27dc"
+        },
+        "NDGSans-Italic.woff2": {
+          "bytes": 12172,
+          "sha256": "d8cf78bef3c344b75a9591a6f6366ea7ca474d01ea471bbb2de334c698404e37"
+        }
+      }
+    }
+  ]
+}

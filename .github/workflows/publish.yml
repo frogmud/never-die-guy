@@ -1,0 +1,81 @@
+name: Publish packages
+
+# Publishes @neverdieguy/tokens and @neverdieguy/ui to npm. Runs from the
+# public repository (npm provenance is checked against the repository url),
+# either by hand with dry_run (the default) or on a published release. A
+# real publish refuses to run from a private repository or when the tag does
+# not match the package versions, and leaves out a version npm already has:
+# the packages went out by hand ahead of the site, and the release that
+# follows at the same version finds them there.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Pack without publishing
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - name: Install reviewed dependency graph
+        run: pnpm install --frozen-lockfile
+      - name: Build the packages
+        run: pnpm --filter @neverdieguy/tokens --filter @neverdieguy/ui build
+      - name: Decide whether this is a dry run
+        id: mode
+        run: |
+          if [ "${{ github.event_name }}" = "release" ]; then echo "dry=false" >> "$GITHUB_OUTPUT"; else echo "dry=${{ inputs.dry_run }}" >> "$GITHUB_OUTPUT"; fi
+      - name: Refuse a real publish from a private repository
+        if: steps.mode.outputs.dry == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(gh api repos/$GITHUB_REPOSITORY --jq .private)" = "true" ]; then echo "repository is private; provenance needs a public one"; exit 1; fi
+      - name: Refuse a real publish whose tag differs from the package versions
+        if: steps.mode.outputs.dry == 'false' && github.event_name == 'release'
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          for p in packages/tokens packages/ui; do
+            v=$(node -p "require('./$p/package.json').version")
+            if [ "$v" != "$tag" ]; then echo "$p is $v, tag is $tag"; exit 1; fi
+          done
+      - name: Leave out a version npm already has
+        id: todo
+        run: |
+          filters=""
+          for p in packages/tokens packages/ui; do
+            n=$(node -p "require('./$p/package.json').name")
+            v=$(node -p "require('./$p/package.json').version")
+            if [ "${{ steps.mode.outputs.dry }}" != "true" ] && npm view "$n@$v" version >/dev/null 2>&1; then
+              echo "$n@$v is on npm already"
+            else
+              filters="$filters --filter ./$p"
+            fi
+          done
+          echo "filters=$filters" >> "$GITHUB_OUTPUT"
+      - name: Publish
+        if: steps.todo.outputs.filters != ''
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          extra=""
+          if [ "${{ steps.mode.outputs.dry }}" = "true" ]; then extra="--dry-run"; fi
+          pnpm ${{ steps.todo.outputs.filters }} publish --access public --provenance --no-git-checks $extra

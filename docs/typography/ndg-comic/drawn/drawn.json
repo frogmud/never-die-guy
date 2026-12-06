@@ -1,0 +1,154 @@
+{
+  "family": "NDG Comic",
+  "version": "0.100",
+  "unitsPerEm": 1000,
+  "line": {
+    "ascender": 970,
+    "descender": -260,
+    "lineGap": 100
+  },
+  "heights": {
+    "cap": 710,
+    "xHeight": 524
+  },
+  "cuts": [
+    {
+      "family": "NDG Comic",
+      "style": "Bold",
+      "weight": 700,
+      "italic": false,
+      "psName": "NDGComic-Bold",
+      "stem": 132,
+      "bar": 125.4,
+      "glyphs": 210,
+      "codePoints": 211,
+      "kernPairs": 2259,
+      "covers": "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~¡¢£¥§©«®°±¶·»¿ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖ×ÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõö÷ùúûüýÿı‐–—‘’‚“”„†‡•…′″‹›€™←↑→↓↗−∞≈≠≤≥★☆☠♠♣♥♦⚀⚁⚂⚃⚄⚅✓✗",
+      "files": {
+        "NDGComic-Bold.ttf": {
+          "bytes": 44800,
+          "sha256": "989f976dced58bac6799009b4622687d69ac0f453ccb2261783c0258c7dd81ae"
+        },
+        "NDGComic-Bold.woff2": {
+          "bytes": 13836,
+          "sha256": "2896b1763894a2d9558927d40e39daa2d69cc9d641b59221d620397d1c7491d8"
+        }
+      }
+    },
+    {
+      "family": "NDG Comic",
+      "style": "Bold Italic",
+      "weight": 700,
+      "italic": true,
+      "psName": "NDGComic-BoldItalic",
+      "stem": 132,
+      "bar": 125.4,
+      "glyphs": 210,
+      "codePoints": 211,
+      "kernPairs": 2272,
+      "covers": "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~¡¢£¥§©«®°±¶·»¿ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖ×ÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõö÷ùúûüýÿı‐–—‘’‚“”„†‡•…′″‹›€™←↑→↓↗−∞≈≠≤≥★☆☠♠♣♥♦⚀⚁⚂⚃⚄⚅✓✗",
+      "files": {
+        "NDGComic-BoldItalic.ttf": {
+          "bytes": 47488,
+          "sha256": "22ccbd6d94fe258a18c724f20b73c29b5d177f1977919a6c8cb1a5f18e433fe8"
+        },
+        "NDGComic-BoldItalic.woff2": {
+          "bytes": 14808,
+          "sha256": "887da8725cad47c582ea643da16c41efb3d7d79f5174e2ba2e2f3457013eb288"
+        }
+      }
+    },
+    {
+      "family": "NDG Comic",
+      "style": "Extrabold",
+      "weight": 800,
+      "italic": false,
+      "psName": "NDGComic-Extrabold",
+      "stem": 156,
+      "bar": 148.2,
+      "glyphs": 210,
+      "codePoints": 211,
+      "kernPairs": 2256,
+      "covers": "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~¡¢£¥§©«®°±¶·»¿ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖ×ÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõö÷ùúûüýÿı‐–—‘’‚“”„†‡•…′″‹›€™←↑→↓↗−∞≈≠≤≥★☆☠♠♣♥♦⚀⚁⚂⚃⚄⚅✓✗",
+      "files": {
+        "NDGComic-Extrabold.ttf": {
+          "bytes": 46604,
+          "sha256": "62f40d961ceb917b0d52447661283d34423afa5d1a831d5e137542cab45de1de"
+        },
+        "NDGComic-Extrabold.woff2": {
+          "bytes": 13836,
+          "sha256": "57befeb46f1d5bdd919e5e45e0dbb10fceab18c6ac1bf41980b82d8f90a81c41"
+        }
+      }
+    },
+    {
+      "family": "NDG Comic",
+      "style": "Extrabold Italic",
+      "weight": 800,
+      "italic": true,
+      "psName": "NDGComic-ExtraboldItalic",
+      "stem": 156,
+      "bar": 148.2,
+      "glyphs": 210,
+      "codePoints": 211,
+      "kernPairs": 2306,
+      "covers": "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~¡¢£¥§©«®°±¶·»¿ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖ×ÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõö÷ùúûüýÿı‐–—‘’‚“”„†‡•…′″‹›€™←↑→↓↗−∞≈≠≤≥★☆☠♠♣♥♦⚀⚁⚂⚃⚄⚅✓✗",
+      "files": {
+        "NDGComic-ExtraboldItalic.ttf": {
+          "bytes": 48616,
+          "sha256": "07242250f46e3e324f4b3d26ecd398cf70393463df3f32fecf7e7582ecbe0a2c"
+        },
+        "NDGComic-ExtraboldItalic.woff2": {
+          "bytes": 14876,
+          "sha256": "908db26de2449ec65666963566cc7e3f3b52dd51726af5e6bca980e10f60cd5e"
+        }
+      }
+    },
+    {
+      "family": "NDG Comic Compact",
+      "style": "Bold",
+      "weight": 700,
+      "italic": false,
+      "psName": "NDGComicCompact-Bold",
+      "stem": 128,
+      "bar": 121.6,
+      "glyphs": 210,
+      "codePoints": 211,
+      "kernPairs": 2109,
+      "covers": "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~¡¢£¥§©«®°±¶·»¿ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖ×ÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõö÷ùúûüýÿı‐–—‘’‚“”„†‡•…′″‹›€™←↑→↓↗−∞≈≠≤≥★☆☠♠♣♥♦⚀⚁⚂⚃⚄⚅✓✗",
+      "files": {
+        "NDGComicCompact-Bold.ttf": {
+          "bytes": 44168,
+          "sha256": "9f3c824e72e867d9dbf2715b0c56d5bbfdd91a7259bcdebe6f44e5173a3d6558"
+        },
+        "NDGComicCompact-Bold.woff2": {
+          "bytes": 13588,
+          "sha256": "390ebbcd93dd44aedd0292b3a56484ba0fc369f14459672b1614fbc2bf9d3d67"
+        }
+      }
+    },
+    {
+      "family": "NDG Comic Compact",
+      "style": "Bold Italic",
+      "weight": 700,
+      "italic": true,
+      "psName": "NDGComicCompact-BoldItalic",
+      "stem": 128,
+      "bar": 121.6,
+      "glyphs": 210,
+      "codePoints": 211,
+      "kernPairs": 2190,
+      "covers": "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~¡¢£¥§©«®°±¶·»¿ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖ×ÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõö÷ùúûüýÿı‐–—‘’‚“”„†‡•…′″‹›€™←↑→↓↗−∞≈≠≤≥★☆☠♠♣♥♦⚀⚁⚂⚃⚄⚅✓✗",
+      "files": {
+        "NDGComicCompact-BoldItalic.ttf": {
+          "bytes": 46888,
+          "sha256": "011dc84f4805702b8ecf8c00ba9f16e49c9b508a124b07a364bb3ae7c70dc151"
+        },
+        "NDGComicCompact-BoldItalic.woff2": {
+          "bytes": 14428,
+          "sha256": "1999d8f629357d8a5d5c69e69ee8ffbf5c8c15c9071c8ef67c518fadac70f01e"
+        }
+      }
+    }
+  ]
+}

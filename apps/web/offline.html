@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" style="background-color: #0a0a0a;">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>NEVER DIE GUY</title>
+    <meta name="description" content="The dice table from NEVER DIE GUY, as a file you keep." />
+    <meta name="theme-color" content="#0a0a0a" />
+    <!-- The standalone game (vite.offline.config.ts, October 17, 2026). The computer's
+         build inlines the script, the styles, the wordmark, the faces and the icon, so
+         this file opens from disk with nothing beside it but, where it is there, the
+         comic's pages in a folder. No preloads, no absolute paths: there is no server. -->
+
+    <!-- Apply the stored settings before the first paint, as index.html does.
+         Reduced motion is the stored choice (motion, or a legacy reducedMotion: true),
+         else the system's setting: the rule in src/utils/motion.ts. -->
+    <script>
+      (function() {
+        var cl = document.documentElement.classList;
+        var s = {};
+        try { s = JSON.parse(localStorage.getItem('ndg_settings') || '{}') || {}; } catch(e) {}
+        try {
+          var sizes = { large: 'text-large', 'extra-large': 'text-extra-large' };
+          var scales = { 'default': 100, large: 120, 'extra-large': 140 };
+          var scale = typeof s.textScale === 'number' && s.textScale > 0 ? s.textScale
+            : s.textSize === 'default' ? 0 : s.textSize === 'compact' ? 90 : s.textSize === 'large' ? 120 : s.textSize === 'extra-large' ? 140
+            : s.largeText === true ? 120 : 0;
+          var size = 'default';
+          if (scale) for (var name in scales) {
+            var gap = Math.abs(scales[name] - scale), held = Math.abs(scales[size] - scale);
+            if (gap < held || (gap === held && scales[name] > scales[size])) size = name;
+          }
+          if (sizes[size]) cl.add(sizes[size]);
+          var reduce = s.motion === 'reduced' || s.motion === 'full'
+            ? s.motion === 'reduced'
+            : s.reducedMotion === true || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (reduce) cl.add('reduced-motion');
+        } catch(e) {}
+      })();
+    </script>
+  </head>
+  <body style="background-color: #0a0a0a; margin: 0;">
+    <noscript>
+      <p style="color: #ffffff; font-family: var(--font-ui, sans-serif); padding: 24px; margin: 0;">
+        NEVER DIE GUY needs JavaScript. Turn it on for this file and open it again.
+      </p>
+    </noscript>
+    <div id="root" style="background-color: #0a0a0a; min-height: 100vh;"></div>
+    <script type="module" src="/src/standalone/main.tsx"></script>
+  </body>
+</html>

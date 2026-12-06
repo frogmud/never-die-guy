@@ -1,0 +1,42 @@
+version: 2
+updates:
+  # JS/TS dependencies across the pnpm workspace.
+  #
+  # Version-update PRs are paused with a limit of 0. The workspace pins
+  # minimumReleaseAge: 1440, so a bump opened the day it publishes cannot
+  # install anyway, and dependency work is being handled deliberately in one
+  # pass rather than as a weekly queue of PRs nobody merges. Raise the limit
+  # back to 10 to resume; the grouping and ignore rules below are kept intact
+  # so resuming needs one number, not a rewrite.
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 0
+    versioning-strategy: increase
+    groups:
+      # one PR for low-risk patch/minor bumps
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+    ignore:
+      # major bumps need deliberate, paired migrations (MUI material+icons,
+      # vite+plugin-react, typescript+@types/node) - do those by hand, not as
+      # auto-PR noise. Security alerts still surface via the Dependabot tab.
+      - dependency-name: "*"
+        update-types:
+          - "version-update:semver-major"
+    labels:
+      - "dependencies"
+
+  # GitHub Actions workflow versions. Paused on the same terms: one workflow
+  # file, and its action versions are not worth a recurring PR.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 0
+    labels:
+      - "dependencies"
+      - "github-actions"

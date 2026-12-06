@@ -1,0 +1,42 @@
+{
+  "family": "NDG Pixel",
+  "style": "Bold",
+  "version": "0.100",
+  "unitsPerEm": 1200,
+  "pixel": 50,
+  "grid": {
+    "em": 24,
+    "cap": 12,
+    "xHeight": 9,
+    "stroke": 2,
+    "gap": 2
+  },
+  "line": {
+    "ascender": 643,
+    "descender": -171,
+    "lineGap": 43
+  },
+  "ink": {
+    "top": 16,
+    "bottom": -3
+  },
+  "glyphs": 220,
+  "codePoints": 210,
+  "crispAt": [
+    24,
+    48,
+    72,
+    96
+  ],
+  "covers": "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~ ¡¢£¥§©«®°±¶·»¿ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖ×ÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõö÷ùúûüýÿı‐–—‘’‚“”„†‡•…′″‹›€™←↑→↓↗∞≈≠≤≥★☆☠♠♣♥♦⚀⚁⚂⚃⚄⚅✓✗",
+  "files": {
+    "NDGPixel-Bold.ttf": {
+      "bytes": 18184,
+      "sha256": "f16d0139b3c56b00cfe8a769c84a709b8c2c989a8a4513e0b8e748fb9ffae596"
+    },
+    "NDGPixel-Bold.woff2": {
+      "bytes": 4456,
+      "sha256": "ac785977f6c21452f67eaa10f0b695d8cd429c94653c5c9fd83a7c2c715d72f0"
+    }
+  }
+}

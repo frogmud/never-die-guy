@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--
+  The reading-weight test for NDG Sans: one excerpt of about 150 words at 16px and the app's phone gutters,
+  in NDG Sans Light at 16 on 24 with 12px between paragraphs, and one switch between two trackings, unnamed until asked.
+  Serve the repo root and open /docs/typography/ndg-sans/reading-test.html on a phone.
+  #native or #half opens it on that tracking with the names showing; #line23, #gap16 and #light change the rest.
+-->
+<style>body { margin: 0; }</style>
+<title>NDG Reading Weight</title>
+<style>
+/* One reading column at the app's own phone gutters, under two unnamed switches. The page is the test: nothing else is on it. */
+@font-face { font-family: "NDG Sans"; src: url("./NDGSans-Light.woff2") format("woff2"); font-weight: 300; font-style: normal; font-display: block; }
+@font-face { font-family: "NDG Sans"; src: url("./NDGSans-Book.woff2") format("woff2"); font-weight: 350; font-style: normal; font-display: block; }
+@font-face { font-family: "NDG Sans"; src: url("./NDGSans-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
+@font-face { font-family: "NDG Sans"; src: url("./NDGSans-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: block; }
+@font-face { font-family: "NDG Sans"; src: url("./NDGSans-Semibold.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: block; }
+:root {
+  --bg: #0a0a0a; --fg: #ffffff; --quiet: rgba(255, 255, 255, 0.7); --line: rgba(255, 255, 255, 0.14);
+  --chip: #1c1c1c; --on: #ffffff; --on-fg: #0a0a0a;
+  --ui: "NDG Sans", Arial, Helvetica, sans-serif;
+  --lead: 24px; --gap: 12px; --track: normal;
+  color-scheme: dark;
+}
+:root[data-mode="light"] {
+  --bg: #ffffff; --fg: #0a0a0a; --quiet: rgba(10, 10, 10, 0.66); --line: rgba(10, 10, 10, 0.14);
+  --chip: #efefef; --on: #0a0a0a; --on-fg: #ffffff;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { font-synthesis: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center;
+  padding-block: 8px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
+  background: var(--bg); border-bottom: 1px solid var(--line);
+}
+.group { display: flex; gap: 4px; align-items: center; }
+.bar .name { font: 400 13px/18px var(--ui); color: var(--quiet); margin-right: 3px; }
+.bar button, .more summary {
+  font: 500 13px/18px var(--ui); color: var(--fg); background: var(--chip);
+  border: 0; border-radius: 6px; padding: 6px 10px; min-width: 40px; cursor: pointer;
+}
+.ab button { min-width: 112px; padding: 9px 12px; font-size: 15px; line-height: 20px; }
+.bar button[aria-pressed="true"] { background: var(--on); color: var(--on-fg); }
+.bar button.plain, .more summary { background: none; color: var(--quiet); text-decoration: underline; text-underline-offset: 3px; padding-inline: 4px; min-width: 0; }
+.bar button.plain[aria-pressed="true"] { background: none; color: var(--fg); }
+.bar button:focus-visible, .more summary:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.more { flex-basis: 100%; }
+.more summary { display: inline-block; list-style: none; }
+.more summary::-webkit-details-marker { display: none; }
+.more .rows { display: flex; flex-wrap: wrap; gap: 6px 14px; padding-top: 8px; }
+.state { flex-basis: 100%; font: 400 13px/18px var(--ui); color: var(--quiet); margin: 0; min-height: 36px; }
+.page {
+  max-width: 440px; margin: 0 auto;
+  padding-block: 18px 56px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+.label { font: 400 13px/18px var(--ui); color: var(--quiet); margin: 0 0 4px; }
+.one { margin: 0 0 22px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.one .line { margin: 0; font: 300 16px/24px var(--ui); letter-spacing: var(--track); white-space: nowrap; overflow: hidden; }
+h1 { font: 600 32px/36px var(--ui); letter-spacing: -0.02em; margin: 0 0 20px; text-wrap: balance; }
+.read { display: grid; gap: var(--gap); }
+.read p { margin: 0; font: 300 16px/var(--lead) var(--ui); letter-spacing: var(--track); }
+.read .ln { display: block; white-space: nowrap; }
+.beside { display: grid; gap: 12px; margin-top: 30px; padding-top: 18px; border-top: 1px solid var(--line); }
+.beside div { display: flex; align-items: center; gap: 8px; font-size: 16px; line-height: 24px; }
+.beside svg { width: 20px; height: 20px; flex: none; fill: currentColor; }
+.beside .as-read { font-weight: 300; }
+.beside .as-label { font-weight: 500; }
+.foot { font: 400 13px/18px var(--ui); color: var(--quiet); margin: 26px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="group ab" role="group" aria-label="Setting">
+    <button type="button" id="setting-a" data-ab="a" aria-pressed="true">A</button>
+    <button type="button" id="setting-b" data-ab="b" aria-pressed="false">B</button>
+  </div>
+  <button type="button" class="plain" id="names" aria-pressed="false">Show names</button>
+  <details class="more" id="more">
+    <summary>More settings</summary>
+    <div class="rows">
+      <div class="group" role="group" aria-labelledby="name-lead">
+        <span class="name" id="name-lead">Line</span>
+        <button type="button" id="lead-24" data-set="lead" data-value="24" aria-pressed="true">24</button>
+        <button type="button" id="lead-23" data-set="lead" data-value="23" aria-pressed="false">23</button>
+      </div>
+      <div class="group" role="group" aria-labelledby="name-gap">
+        <span class="name" id="name-gap">Gap</span>
+        <button type="button" id="gap-12" data-set="gap" data-value="12" aria-pressed="true">12</button>
+        <button type="button" id="gap-16" data-set="gap" data-value="16" aria-pressed="false">16</button>
+      </div>
+      <div class="group" role="group" aria-label="Mode">
+        <button type="button" id="mode-dark" data-set="mode" data-value="dark" aria-pressed="true">Dark</button>
+        <button type="button" id="mode-light" data-set="mode" data-value="light" aria-pressed="false">Light</button>
+      </div>
+      <div class="group" role="group" aria-labelledby="name-wrap">
+        <span class="name" id="name-wrap">Lines</span>
+        <button type="button" id="wrap-held" data-set="wrap" data-value="held" aria-pressed="true">Held</button>
+        <button type="button" id="wrap-free" data-set="wrap" data-value="free" aria-pressed="false">Free</button>
+      </div>
+    </div>
+  </details>
+  <p class="state" id="state" aria-live="polite"></p>
+</div>
+
+<main class="page">
+  <div class="one">
+    <p class="label">One line, which never wraps</p>
+    <p class="line">She tells Never Die Guy she is a fan</p>
+  </div>
+  <p class="label">Travelers</p>
+  <h1>Detective Dr. Clausen</h1>
+  <div class="read">
+    <p>HERO CORP recognizes Clausen&#x27;s claim and admits her to the Directors, who release the retrieved key. She uses it to open her suitcase, summoning two escorts and becoming carrier of record: the person responsible for completing the infernal delivery. The escorts protect her delivery throughout the Hell Gate event.</p>
+    <p>The K-Crew repeatedly intercepts her on the way to NDG&#x27;s crater. She tells Never Die Guy she is a fan, but his appeals do not persuade her to stop. The escorts force the heroes aside as she continues through headquarters and onto the waterfront.</p>
+    <p>At the crater, Stitch-Up Girl catches the suitcase in a web. One of Clausen&#x27;s escorts breaks through the threads and brings it back to her.</p>
+    <p>Clausen stays on the phone as she completes the filing. Her escorts return to Hell. She picks up the phone and leaves alone.</p>
+  </div>
+  <div class="beside">
+    <div class="as-read"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H5v18l7-3 7 3z"/></svg>Saved articles</div>
+    <div class="as-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3H3v18h18V7zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3m3-10H5V5h10z"/></svg>Saved</div>
+  </div>
+  <p class="foot">141 words from the Diepedia in NDG Sans Light at 16 on 24, with 12px between paragraphs. A and B differ in tracking alone, on the excerpt and the one line. Every line is held where native tracking breaks it, so both set the same words in the same place; More settings lets the lines go free. Which of A and B is which is drawn once for each reader; Show names says.</p>
+</main>
+
+<script>
+(function () {
+  var TRACK = { native: ['normal', 'native tracking'], half: ['-0.005em', 'tracking -0.005em'] };
+  var state = { ab: 'a', names: false, lead: '24', gap: '12', mode: 'dark', wrap: 'held' };
+  var paras = [].slice.call(document.querySelectorAll('.read p'));
+  var texts = paras.map(function (p) { return p.textContent; });
+  var root = document.documentElement;
+  // which setting A is: drawn once and kept, so a reload does not swap them under the reader
+  var flipped = Math.random() < 0.5;
+  try {
+    var kept = localStorage.getItem('ndg-reading-ab');
+    if (kept === '0' || kept === '1') flipped = kept === '1';
+    else localStorage.setItem('ndg-reading-ab', flipped ? '1' : '0');
+  } catch (e) { /* without storage the draw lasts the page */ }
+  function settingOf(ab) { return (ab === 'a') !== flipped ? 'native' : 'half'; }
+  // Hold every line where native tracking breaks it, so a change of tracking moves letters and never words.
+  function hold() {
+    root.style.setProperty('--track', 'normal');
+    paras.forEach(function (p, k) {
+      p.textContent = texts[k];
+      if (state.wrap !== 'held') return;
+      var node = p.firstChild, pos = 0, lines = [], top = null;
+      texts[k].split(' ').forEach(function (word) {
+        var r = document.createRange();
+        r.setStart(node, pos);
+        r.setEnd(node, pos + word.length);
+        var t = Math.round(r.getBoundingClientRect().top);
+        if (t !== top) { lines.push([]); top = t; }
+        lines[lines.length - 1].push(word);
+        pos += word.length + 1;
+      });
+      p.textContent = '';
+      lines.forEach(function (words) {
+        var line = document.createElement('span');
+        line.className = 'ln';
+        line.textContent = words.join(' ');
+        p.appendChild(line);
+      });
+    });
+  }
+  function read(hash) {
+    hash.replace('#', '').split('-').forEach(function (part) {
+      if (TRACK[part]) { state.ab = settingOf('a') === part ? 'a' : 'b'; state.names = true; }
+      else if (part === 'names') state.names = true;
+      else if (part === 'line24' || part === 'line23') state.lead = part.slice(4);
+      else if (part === 'gap16' || part === 'gap12') state.gap = part.slice(3);
+      else if (part === 'dark' || part === 'light') state.mode = part;
+      else if (part === 'free' || part === 'held') state.wrap = part;
+    });
+  }
+  function show() {
+    var setting = settingOf(state.ab);
+    root.dataset.mode = state.mode;
+    root.style.setProperty('--gap', state.gap + 'px');
+    root.style.setProperty('--lead', state.lead + 'px');
+    root.style.setProperty('--track', TRACK[setting][0]);
+    document.querySelectorAll('.bar button[data-ab]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(state.ab === b.dataset.ab));
+      b.textContent = b.dataset.ab.toUpperCase() + (state.names ? ': ' + (settingOf(b.dataset.ab) === 'native' ? 'native' : '-0.005em') : '');
+    });
+    document.querySelectorAll('.bar button[data-set]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(state[b.dataset.set] === b.dataset.value));
+    });
+    var names = document.getElementById('names');
+    names.setAttribute('aria-pressed', String(state.names));
+    names.textContent = state.names ? 'Hide names' : 'Show names';
+    document.getElementById('state').textContent = 'Setting ' + state.ab.toUpperCase() + (state.names ? ', ' + TRACK[setting][1] : '') + '. 16 on ' + state.lead + ', ' + state.gap + 'px between paragraphs, ' + state.mode + '.';
+  }
+  document.querySelectorAll('.bar button[data-ab]').forEach(function (b) {
+    b.addEventListener('click', function () { state.ab = b.dataset.ab; show(); });
+  });
+  document.querySelectorAll('.bar button[data-set]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state[b.dataset.set] = b.dataset.value;
+      if (b.dataset.set === 'wrap') hold();
+      show();
+    });
+  });
+  var resized;
+  window.addEventListener('resize', function () { clearTimeout(resized); resized = setTimeout(function () { hold(); show(); }, 150); });
+  document.getElementById('names').addEventListener('click', function () { state.names = !state.names; show(); });
+  window.addEventListener('hashchange', function () { read(location.hash); hold(); show(); });
+  read(location.hash);
+  show();
+  var settle = function () { hold(); show(); root.dataset.ready = '1'; };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(settle); else settle();
+})();
+</script>
+</body>
+</html>

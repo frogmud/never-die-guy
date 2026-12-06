@@ -1,0 +1,225 @@
+/* Reader chrome is scoped separately from the reference articles. */
+.book-reader,
+.book-library.MuiPaper-root,
+.book-options.MuiPaper-root {
+  --book-bg: #1c1c1e;
+  --book-paper: #29292c;
+  --book-glass: rgba(48, 48, 51, .92);
+  --book-text: #f5f5f5;
+  --book-muted: #aaaab0;
+  --book-line: rgba(255, 255, 255, .13);
+  --book-selected: rgba(255, 255, 255, .13);
+  --book-turn-width: 48px;
+  --book-edge-left: 8px;
+  --book-edge-right: 8px;
+  color: var(--book-text);
+  font-family: var(--font-ui);
+}
+/* The reader's own pieces clear the status bar and the home indicator, unless what holds the reader has already
+   taken them and says so (--inset-top, --inset-bottom: the standalone shell, in the iPhone app). */
+.book-reader { position: relative; width: 100%; height: calc(100dvh - 152px); min-height: 380px; overflow: hidden; background: var(--book-bg); border-radius: 14px; }
+.book-reader[data-standalone="true"] { position: fixed; inset: 0; height: 100dvh; min-height: 0; border-radius: 0; --book-edge-left: max(8px, env(safe-area-inset-left)); --book-edge-right: max(8px, env(safe-area-inset-right)); }
+.book-reader button, .book-library button, .book-options button { font: inherit; }
+.book-reader .MuiIconButton-root, .book-library .MuiIconButton-root, .book-options .MuiIconButton-root { color: var(--book-text); width: 40px; height: 40px; flex-shrink: 0; }
+.book-reader .MuiIconButton-root.Mui-disabled, .book-options .MuiIconButton-root.Mui-disabled { color: var(--book-muted); opacity: .35; }
+.book-reader button:focus-visible, .book-reader a:focus-visible, .book-reader input:focus-visible,
+.book-library button:focus-visible, .book-library input:focus-visible, .book-options button:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-ring-offset); }
+/* The zone must stay pointer-transparent: the stage runs under it, and a
+   hittable overlay would eat page-turn swipes, taps, and wheel scrolling on
+   the artwork it covers. The reader's pointer handlers reveal the toolbar
+   (mouse height on move, top-strip taps on touch), the control groups
+   re-enable hit testing while open, and keeping the header mounted lets
+   keyboard users reach its controls. Popovers are portals, so their open
+   state holds the toolbar while they are in use. Showing and hiding it is an
+   open state, so it happens at once: no fade (cloud task 38, October 10, 2026). */
+.book-toolbar-zone { --book-toolbar-opacity: 0; --book-toolbar-events: none; position: absolute; inset: 0 0 auto; height: max(80px, calc(var(--inset-top, env(safe-area-inset-top)) + 64px)); z-index: 3; pointer-events: none; }
+.book-toolbar-zone::before { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(28, 28, 30, .85), rgba(28, 28, 30, .65) 65%, transparent); }
+.book-toolbar-zone::before, .book-toolbar-zone .book-toolbar { opacity: var(--book-toolbar-opacity); }
+.book-toolbar-zone .book-control-group { pointer-events: var(--book-toolbar-events); }
+.book-toolbar-zone:is([data-open="true"], [data-pointer-open="true"], :has(:focus-visible)) { --book-toolbar-opacity: 1; --book-toolbar-events: auto; }
+.book-toolbar { position: absolute; z-index: 2; top: max(16px, var(--inset-top, env(safe-area-inset-top))); left: 20px; right: 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; pointer-events: none; }
+.book-control-group { display: flex; align-items: center; gap: 0; padding: 2px; border-radius: 30px; background: var(--book-glass); border: 1px solid var(--book-line); backdrop-filter: blur(18px); box-shadow: 0 8px 28px #00000014; }
+.book-options-icon { font-size: 18px; }
+.book-title { display: flex; align-items: baseline; justify-content: center; gap: 12px; min-width: 0; }
+/* The reader's chrome is interface and data: labels at 13, the page readout in the mono face with tabular figures. */
+.book-title h1 { font: var(--type-label); margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.book-title > span { display: block; font: 400 0.8125rem/1.3847 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--book-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Where you are matters while you are moving. Once you settle into a spread it
+   stops being information and starts being furniture, so it fades out and
+   comes back on the next turn. */
+.book-title > span { transition: opacity 400ms ease; }
+.book-title[data-settled="true"] > span { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .book-title > span { transition: none; } }
+.book-stage { position: absolute; inset: max(12px, var(--inset-top, env(safe-area-inset-top))) 48px 86px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--book-line) transparent; -webkit-overflow-scrolling: touch; }
+.book-stage[data-mode="read"] { display: flex; touch-action: pan-y pinch-zoom; }
+.book-reader[data-controls="hidden"] .book-stage { inset: max(12px, var(--inset-top, env(safe-area-inset-top))) 12px max(12px, var(--inset-bottom, env(safe-area-inset-bottom))); }
+/* Read mode keeps a column each side for the turns, with the filmstrip or
+   without it, so the arrows never cover the art and the spread never widens
+   under them. Hiding the filmstrip gives the art the bottom of the stage. */
+.book-reader .book-stage[data-mode="read"] { left: calc(var(--book-edge-left) + var(--book-turn-width) + 8px); right: calc(var(--book-edge-right) + var(--book-turn-width) + 8px); }
+.book-canvas { flex: 0 0 auto; margin: auto; overflow: hidden; box-shadow: 0 4px 24px #00000020; }
+.book-scroll-spread { position: relative; margin: 0 auto 18px; overflow: hidden; box-shadow: 0 4px 24px #00000020; }
+.book-scroll-spread:last-of-type { margin-bottom: 0; }
+.book-scroll-tail { display: block; }
+/* The book is in its own window: one line and the way back, in the middle of the stage. */
+.book-elsewhere { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; }
+.book-elsewhere > svg { width: 32px; height: 32px; color: var(--book-muted); }
+.book-elsewhere p { margin: 0 0 8px; font: var(--type-h3); }
+.book-reader .book-elsewhere .MuiButton-root { font: var(--type-control); font-weight: 600; min-height: 40px; padding: 8px 20px; }
+/* The ground under a spread follows the reading surface. It used to be a
+   hardcoded beige, so in dark mode every page sat in a pale box and the only
+   light thing on screen should be the artwork itself. */
+.book-artwork { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--book-bg, #1c1c1e); }
+.book-artwork img { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+/* One page of a spread: the same image at double width, showing one half. */
+.book-artwork[data-side] img { width: 200%; max-width: none; }
+.book-artwork[data-side="right"] img { transform: translateX(-50%); }
+/* The page placeholder is the shared ArtworkPlaceholder, sized here for a
+   book page: the number reads large, and a thumbnail keeps only the number. */
+.book-artwork__placeholder.ndg-artwork-placeholder { gap: 12px; color: var(--book-muted, #aaaab0); }
+.book-artwork__placeholder > span { font-size: 10px; letter-spacing: .06em; }
+.book-artwork__placeholder > strong { font-size: clamp(24px, 4vw, 40px); font-weight: 350; line-height: 1; }
+.book-artwork__placeholder p { margin: 0; font-size: 12px; }
+.book-artwork__placeholder button { border: 1px solid var(--book-line, #555); color: var(--book-text, #f5f5f5); background: transparent; padding: 8px 12px; border-radius: 6px; cursor: pointer; }
+.book-artwork--compact .book-artwork__placeholder.ndg-artwork-placeholder { padding: 4px; gap: 6px; }
+/* A named page holds words where a spread holds one number, so the type comes
+   down to fit them and the thumbnail keeps them to a single readable line. */
+.book-artwork--named .book-artwork__placeholder > strong { font-size: clamp(15px, 2.4vw, 26px); text-wrap: balance; }
+.book-artwork--compact.book-artwork--named .book-artwork__placeholder > strong { font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.book-artwork--compact.book-artwork--named .book-artwork__placeholder > span { display: none; }
+.book-artwork--compact .book-artwork__placeholder > span { font-size: 8px; letter-spacing: .1em; }
+.book-artwork--compact .book-artwork__placeholder > strong { font-size: 24px; }
+.book-dock { position: absolute; bottom: max(16px, var(--inset-bottom, env(safe-area-inset-bottom))); left: 50%; transform: translateX(-50%); width: min(960px, calc(100% - 40px)); z-index: 2; background: var(--book-glass); backdrop-filter: blur(18px); border: 1px solid var(--book-line); border-radius: 14px; box-shadow: 0 4px 20px #00000014; padding: 6px; }
+/* The turns: a tall target in each column, centred on the spread as it sits
+   with the filmstrip open, and left there when the filmstrip hides. The whole
+   visible rectangle is the button. */
+.book-turns { position: absolute; z-index: 2; top: max(12px, var(--inset-top, env(safe-area-inset-top))); bottom: 86px; left: var(--book-edge-left); right: var(--book-edge-right); display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+.book-turn { pointer-events: auto; display: flex; align-items: center; justify-content: center; width: var(--book-turn-width); height: clamp(44px, 40%, 360px); padding: 0; border: 1px solid var(--book-line); border-radius: 12px; background: var(--book-paper); color: var(--book-muted); cursor: pointer; touch-action: manipulation; }
+.book-turn:disabled { opacity: .35; cursor: default; }
+@media (hover: hover) { .book-turn:hover:not(:disabled) { color: var(--book-text); } }
+/* The scrubber. Every page shares the width, so the strip is a map of the
+   whole book; the current spread is the bright one. Touch-action none keeps a
+   drag along the strip from scrolling the page underneath it. */
+.book-filmstrip { position: relative; display: flex; gap: 1px; align-items: stretch; height: 30px; padding: 2px; cursor: pointer; touch-action: none; user-select: none; }
+.book-filmstrip > button { position: relative; flex: 1 1 0; min-width: 0; height: 100%; border: 0; border-radius: 1px; padding: 0; overflow: hidden; background: var(--book-paper); opacity: .6; pointer-events: none; }
+/* The site's ring, 1px closer: the marks stand a few pixels apart. */
+.book-filmstrip > button:focus-visible { outline: var(--focus-ring); outline-offset: 1px; opacity: 1; }
+.book-filmstrip > button[aria-current="page"] { opacity: 1; box-shadow: inset 0 0 0 1px var(--book-text); }
+.book-filmstrip > button[aria-current="page"]::after { content: ""; position: absolute; left: 50%; top: -2px; width: 0; height: 0; transform: translateX(-50%); border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 4px solid var(--book-text); }
+.book-filmstrip > button .book-artwork img { object-fit: cover; }
+.book-filmstrip .book-artwork__placeholder > span, .book-filmstrip .book-artwork__placeholder > strong { display: none; }
+/* The floating preview above the pointer: the spread, and a page number under each half. */
+.book-scrub-preview { position: absolute; bottom: calc(100% + 10px); padding: 6px; background: var(--book-paper); border: 1px solid var(--book-line); border-radius: 8px; box-shadow: 0 8px 28px #00000040; pointer-events: none; z-index: 3; }
+.book-scrub-preview__art { aspect-ratio: 3 / 2; overflow: hidden; border-radius: 4px; background: var(--book-bg); }
+.book-scrub-preview__art .book-artwork__placeholder > strong { font-size: 22px; }
+.book-scrub-preview__pages { display: flex; justify-content: space-around; margin-top: 5px; font: 500 0.8125rem/1.3847 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--book-text); }
+.book-scrub-preview__pages > span:only-child { flex: 1; text-align: center; }
+.book-quiet-position { position: absolute; bottom: max(12px, var(--inset-bottom, env(safe-area-inset-bottom))); left: 50%; transform: translateX(-50%); border: 0; border-radius: 20px; background: var(--book-glass); color: var(--book-muted); padding: 6px 12px; font: 400 0.8125rem/1.3847 var(--font-mono) !important; font-variant-numeric: tabular-nums; cursor: pointer; }
+/* A menu, not a room. Wide enough for an issue name, no wider. */
+.book-library.MuiPaper-root { width: min(380px, calc(100vw - 24px)); max-height: min(70vh, 560px); margin-top: 8px; border: 1px solid var(--book-line); border-radius: 14px; background: var(--book-paper); background-image: none; }
+/* One row of chrome: tabs name the view, search filters it. The popover
+   closes on outside click and Escape, so it needs no close button. */
+.book-library__tools { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--book-line); }
+.book-library__tabs { display: flex; align-items: center; gap: 2px; margin-right: auto; }
+/* Colour comes from the book variables, so these stay legible on all three
+   reading themes. A design-system tab is dark-palette only and vanished here. */
+.book-library__tabs button { border: 0; border-radius: 7px; padding: 6px 10px; background: transparent; color: var(--book-muted); font: var(--type-control); cursor: pointer; }
+.book-library__tabs button:hover { color: var(--book-text); }
+.book-library__tabs button[aria-selected="true"] { background: var(--book-selected); color: var(--book-text); }
+.book-library input { width: 88px; padding: 6px 9px; border: 1px solid var(--book-line); background: var(--book-bg); color: var(--book-text); border-radius: 7px; font: var(--type-label); }
+.book-library input::placeholder { color: var(--book-muted); }
+.book-library__body { overflow: auto; overscroll-behavior: contain; padding: 6px; }
+.book-contents { margin: 0; padding: 0; list-style: none; }
+.book-contents button { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; border-radius: 8px; text-align: left; padding: 9px 10px; color: var(--book-text); background: transparent; cursor: pointer; }
+.book-contents button:hover, .book-contents button[aria-current="location"] { background: var(--book-selected); }
+.book-contents__number { color: var(--book-muted); font: 400 0.8125rem/1.3847 var(--font-mono); font-variant-numeric: tabular-nums; }
+.book-contents__name { flex: 1; }
+.book-contents__name strong { display: block; font: var(--type-control); }
+.book-contents__name small { display: block; color: var(--book-muted); font: var(--type-label); margin-top: 2px; }
+/* Front and back matter: drawn pages with no spread number, so they list by
+   name above and below the issues rather than inside them. */
+.book-contents--matter { border-block: 1px solid var(--book-line); padding: 4px 0; }
+.book-contents--matter:first-child { border-top: 0; }
+.book-contents--matter:last-child { border-bottom: 0; }
+.book-current-label { font: var(--type-label); color: var(--book-muted); }
+.book-contents__start { color: var(--book-muted); font: 400 0.8125rem/1.3847 var(--font-mono); font-variant-numeric: tabular-nums; }
+.book-spread-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; padding: 6px; }
+.book-spread-card { min-width: 0; border: 0; background: transparent; padding: 0; color: var(--book-text); cursor: pointer; text-align: left; }
+.book-spread-card__art { aspect-ratio: 3 / 2; overflow: hidden; border-radius: 7px; border: 1px solid var(--book-line); }
+.book-spread-card[aria-current="page"] .book-spread-card__art { outline: 2px solid var(--book-text); outline-offset: 3px; }
+.book-spread-card > span { display: flex; align-items: center; gap: 5px; margin-top: 5px; }
+.book-spread-card strong { font: var(--type-label); font-weight: 500; }
+.book-spread-card small { color: var(--book-muted); font: var(--type-label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+.book-library__empty { min-height: 130px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; color: var(--book-muted); font: var(--type-label); padding: 18px; }
+.book-library__empty h3 { color: var(--book-text); font: var(--type-h3); margin: 0; }
+.book-library__empty p { margin: 0 0 12px; font: var(--type-body2); }
+.book-options.MuiPaper-root { width: min(280px, calc(100vw - 32px)); padding: 8px 12px 8px 20px; border-radius: 12px; margin-top: 8px; background: var(--book-glass); backdrop-filter: blur(18px); border: 1px solid var(--book-line); }
+.book-options .MuiFormControlLabel-root { display: flex; justify-content: space-between; flex-direction: row-reverse; gap: 16px; margin: 0; }
+.book-options .MuiFormControlLabel-label { font: var(--type-control); }
+.book-unreleased { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 32px; }
+.book-unreleased h1 { font: var(--type-article-title); }
+.book-unreleased p { color: var(--book-muted); margin: 0 0 28px; }
+.book-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 820px) {
+  .book-toolbar-zone { height: max(112px, calc(var(--inset-top, env(safe-area-inset-top)) + 96px)); }
+  .book-title { position: absolute; top: 52px; left: 0; right: 0; }
+  .book-toolbar { left: 12px; right: 12px; gap: 8px; }
+  .book-stage { inset: max(12px, var(--inset-top, env(safe-area-inset-top))) 12px 80px; }
+  .book-dock { width: calc(100% - 24px); border-radius: 12px; }
+  /* A column each side would cost an upright page about a quarter of its
+     width, so here the turns share the filmstrip's row, one at each end, and
+     the row stays when the filmstrip hides (the position pill takes its place).
+     The stage keeps its bottom too, so a tap on the art or Space hides the
+     strip and nothing else moves on an upright phone. */
+  .book-reader .book-stage[data-mode="read"] { left: 12px; right: 12px; }
+  .book-reader[data-controls="hidden"] .book-stage[data-mode="read"] { bottom: 80px; }
+  .book-turns { top: auto; bottom: calc(max(16px, var(--inset-bottom, env(safe-area-inset-bottom))) - 3px); left: 12px; right: 12px; height: 44px; }
+  .book-turn { height: 44px; }
+  .book-turns ~ .book-dock { width: calc(100% - 24px - 2 * (var(--book-turn-width) + 8px)); }
+  .book-turns ~ .book-quiet-position { bottom: calc(max(16px, var(--inset-bottom, env(safe-area-inset-bottom))) + 4px); }
+  .book-filmstrip { height: 24px; }
+  .book-spread-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .book-reader { height: calc(100dvh - 184px); min-height: 320px; }
+  .book-library.MuiPaper-root { height: 100%; border-radius: 0; }
+  .book-library__header { padding: max(20px, env(safe-area-inset-top)) 20px 18px; }
+  .book-library__tools { padding: 0 20px 16px; gap: 12px; }
+  .book-library .MuiToggleButton-root { padding: 8px 10px; font-size: 12px; }
+  .book-library .MuiToggleButton-root svg { width: 18px; }
+  /* 16px on a phone: iOS zooms the viewport for a focused input any smaller. */
+  .book-library input { max-width: none; width: 100%; font-size: 1rem; }
+  .book-library__body { padding: 8px 20px max(24px, env(safe-area-inset-bottom)); }
+  .book-contents button { padding: 22px 8px; gap: 12px; }
+  .book-contents__name strong { font-size: 15px; }
+  .book-current-label { display: none; }
+  .book-spread-grid { gap: 22px 14px; }
+}
+/* Installed (utils/installed.ts): a page follows the finger and glides to rest,
+   and one button at the reader's foot opens its sheet (creator, November 22,
+   2026). The stage keeps a sideways drag for the page; up and down, and a
+   pinch, stay the browser's. */
+.installed .book-stage[data-mode="read"] { overflow: hidden; touch-action: pan-y pinch-zoom; }
+.book-canvas[data-glide="true"] { transition: transform 200ms ease; }
+.book-menu-button { position: absolute; z-index: 2; top: max(16px, var(--inset-top, env(safe-area-inset-top))); right: max(20px, env(safe-area-inset-right)); width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--book-line); border-radius: 50%; background: var(--book-glass); backdrop-filter: blur(18px); color: var(--book-text); cursor: pointer; }
+.book-menu-button:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-ring-offset); }
+.book-options.book-sheet.MuiPaper-root { box-sizing: border-box; width: 100%; max-width: 560px; margin: 0 auto; padding: 16px 20px max(16px, env(safe-area-inset-bottom)); border-bottom: 0; border-radius: 16px 16px 0 0; color: var(--book-text); }
+.book-sheet__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+.book-sheet__head p { margin: 0; display: grid; gap: 2px; min-width: 0; }
+.book-sheet__head strong { font: var(--type-h3); }
+.book-sheet__head span { font: 400 0.8125rem/1.3847 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--book-muted); }
+.book-sheet__rows { display: grid; margin: 0 -8px 8px; }
+.book-sheet__rows > * { display: flex; align-items: center; gap: 16px; min-height: 48px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: var(--book-text); font: var(--type-control); text-align: left; text-decoration: none; cursor: pointer; }
+.book-sheet__rows > *:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
+.book-sheet .MuiFormControlLabel-root { min-height: 48px; }
+@media (max-width: 768px) {
+  /* A phone's foot holds the turns and the filmstrip; the button sits over them, under the thumb. */
+  .book-menu-button { top: auto; bottom: calc(max(16px, var(--inset-bottom, env(safe-area-inset-bottom))) + 56px); right: max(12px, env(safe-area-inset-right)); }
+}
+@media (max-width: 370px) {
+  .book-control-group { gap: 0; padding: 2px; }
+  .book-reader .book-control-group .MuiIconButton-root { width: 38px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .book-reader *, .book-library *, .book-options * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}

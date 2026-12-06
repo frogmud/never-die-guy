@@ -1,0 +1,56 @@
+{
+  "name": "@ndg/ai-engine",
+  "version": "1.0.0",
+  "description": "Adaptive AI NPC engine for Never Die Guy - MCTS conversation search, chatbase lookups, personality dynamics",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./chatbase/npcs/*": "./chatbase/npcs/*",
+    "./ceelo-table": {
+      "import": "./dist/games/ceelo/table.js",
+      "types": "./dist/games/ceelo/table.d.ts"
+    },
+    "./seeded-rng": {
+      "import": "./dist/core/seeded-rng.js",
+      "types": "./dist/core/seeded-rng.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test \"src/**/*.test.ts\" \"scripts/*.test.ts\"",
+    "dev": "tsc --watch",
+    "sim:eternal": "tsx scripts/npc-eternal-days.ts",
+    "sim:eternal:claude": "tsx scripts/npc-eternal-days.ts --use-claude",
+    "sim:canon:day": "set -a; . ../../.env; set +a; tsx scripts/npc-eternal-days.ts --use-claude --model=${CANON_MODEL:-claude-opus-5-5} --extract-templates --days=1 --seed=canon-sonnet-1d",
+    "sim:canon:week": "set -a; . ../../.env; set +a; tsx scripts/npc-eternal-days.ts --use-claude --model=${CANON_MODEL:-claude-opus-5-5} --extract-templates --days=7 --seed=canon-sonnet-1w",
+    "sim:canon:continue": "set -a; . ../../.env; set +a; tsx scripts/npc-eternal-days.ts --use-claude --model=${CANON_MODEL:-claude-opus-5-5} --extract-templates --days=7 --resume=latest --seed=canon-continue-$(date +%s)",
+    "sim:canon:continue:month": "set -a; . ../../.env; set +a; tsx scripts/npc-eternal-days.ts --use-claude --model=${CANON_MODEL:-claude-opus-5-5} --extract-templates --days=30 --resume=latest --seed=canon-continue-$(date +%s)",
+    "sim:canon:month": "set -a; . ../../.env; set +a; tsx scripts/npc-eternal-days.ts --use-claude --model=${CANON_MODEL:-claude-opus-5-5} --extract-templates --days=30 --seed=canon-sonnet-1m",
+    "sim:chatter": "tsx scripts/npc-pregame-chatter.ts",
+    "sim:chatter:claude": "tsx scripts/npc-pregame-chatter.ts --use-claude",
+    "sim:extract": "tsx scripts/extract-chatbase.ts --verbose",
+    "sim:audit": "tsx scripts/audit-chatbase-quality.ts",
+    "sim:restock": "tsx scripts/npc-chatbase-restock.ts",
+    "sim:restock:dry": "tsx scripts/npc-chatbase-restock.ts --dry-run",
+    "sim:restock:claude": "tsx scripts/npc-chatbase-restock.ts --use-claude",
+    "sim:restock:claude:dry": "tsx scripts/npc-chatbase-restock.ts --use-claude --dry-run",
+    "sim:year": "tsx scripts/year-away-sim.ts",
+    "sim:year:run": "set -a; . ../../.env; set +a; tsx scripts/year-away-sim.ts --use-claude --model=${CANON_MODEL:-claude-opus-5-5}",
+    "sim:year:extract": "tsx scripts/year-away-sim.ts --extract"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "~6.0.3"
+  },
+  "engines": {
+    "node": ">=22.19.0 <23 || >=24"
+  }
+}

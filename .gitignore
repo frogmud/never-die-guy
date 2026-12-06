@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+.turbo/
+*.tsbuildinfo
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# Vercel
+.vercel/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+packages/ai-engine/logs/
+
+# Cache
+.cache/
+.parcel-cache/
+
+# Dev assets (not needed for deploy)
+/design-system/assets/
+/design-system/assets-pixelart/
+packages/ai-engine/generated/
+
+# Private review catalogs (legacy locations; current storage is external)
+/content/wiki/in-app-inventory.json
+/content/wiki/in-app-selection.json
+/content/wiki/in-app-inventory.json.tmp
+/content/wiki/in-app-selection.json.tmp
+
+# Python bytecode
+__pycache__/
+*.pyc

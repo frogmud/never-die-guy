@@ -1,0 +1,933 @@
+/*
+  The article, on the role ramp and the spacing contract (September 24, 2026).
+
+  Type: every text is one `--type-*` role from type-tokens.css, written once as
+  a `font` shorthand. The page's default is Body 2 (supporting prose); the
+  reading column is Body 1; nothing is uppercase and nothing is tracked out.
+
+  Space: a gap has one owner, the block that follows. The larger gap sits
+  above a heading, the smaller one attaches it to the text beneath (40 / 12
+  for a section, 24 / 8 for a subsection). First children carry no top
+  margin; container padding supplies the edges. Mobile pairs switch at 600px,
+  the ramp's breakpoint; 800px is the layout's (the rail collapses).
+*/
+.comic-wiki {
+  /* 56px sticky app header (HEADER_HEIGHT in layout/navItems.ts) + 16px gap. */
+  --wiki-rail-top: 72px;
+  --wiki-paper: #141414;
+  --wiki-border: #2a2a2a;
+  --wiki-muted: #a0a0a0;
+  /* The wiki's link colour, a role of its own rather than the alert blue
+     (tokens.colors.info), which it only borrowed (creator, September 30,
+     2026). The lightest blue that stays 3 to 1 against the white body text
+     (3.1) and reads on the dark ground (6.3 on the page): a link in running
+     text is told apart without an underline and underlined on hover and
+     focus (WCAG 1.4.1, G183). A lighter blue needs an underline again; darker
+     body text narrows the gap. Candidate for tokens.colors.link. */
+  --wiki-link: #5d91f1;
+  --wiki-link-hover: #80aefc;
+  /* The shell owns the page gutter (32 / 20); this container adds none. */
+  max-width: 1200px;
+  padding: 0;
+  margin: auto;
+  font: var(--type-body2);
+  min-width: 0;
+}
+/* Buttons also render as anchors when they route; without the :not() this
+   rule outranks their emotion class and repaints the label light blue. */
+.comic-wiki a:not(.MuiButtonBase-root):not(.wiki-card) {
+  color: var(--wiki-link);
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+.comic-wiki a:not(.MuiButtonBase-root):not(.wiki-card):hover {
+  color: var(--wiki-link-hover);
+  text-decoration: underline;
+}
+/* Links in running text carry no underline: the blue above differs from the
+   white body text by 3 to 1, and a solid underline marks them on
+   hover and focus, which G183 needs. Captions are grey, and no blue differs
+   from grey by 3 to 1 while staying readable, so a caption's links keep a
+   quiet row of spaced dots, drawn as a background because a dotted
+   text-decoration cannot be spaced (axe counts it as a non-colour cue). The
+   infobox and the navigation keep plain blue. */
+.comic-wiki article figcaption a:not(.MuiButtonBase-root):not(.wiki-card):not(.link-preview) {
+  text-decoration: none;
+  background-image: radial-gradient(circle, rgba(93, 145, 241, 0.6) 0.75px, transparent 1px);
+  background-size: 4px 2px;
+  background-repeat: repeat-x;
+  background-position: 0 calc(100% - 1px);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.comic-wiki article :is(p, li, figcaption, blockquote) a:not(.MuiButtonBase-root):not(.wiki-card):not(.link-preview):is(:hover, :focus-visible) {
+  background-image: none;
+  text-decoration: underline solid 1px currentColor;
+}
+/* The end matter's lettered jump-back marks (a b c) are set apart by their
+   italic superscript and keep plain blue until hovered; underlined in a run
+   they read as a dashed line. The lone caret has no such cue and keeps its
+   underline. */
+.comic-wiki article .apparatus__back a:has(> i):not(.MuiButtonBase-root):not(.wiki-card):not(.link-preview) { text-decoration: none; }
+.comic-wiki article .apparatus__back a:has(> i):not(.MuiButtonBase-root):not(.wiki-card):not(.link-preview):hover { text-decoration: underline; }
+.spread-cites {
+  font-size: 0.75em;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  color: var(--wiki-muted);
+}
+/* Citations are links like any other, in the wiki's one blue, only smaller. */
+.comic-wiki .spread-cites a {
+  color: var(--wiki-link);
+  text-decoration-color: #3a4a66;
+}
+/* The citation mark itself: [040]. Mono so the digits line up in a run. */
+.comic-wiki a.spread-cite {
+  font-family: var(--font-mono);
+  text-decoration: none;
+}
+.comic-wiki a.spread-cite:hover { text-decoration: underline; }
+.comic-wiki .spread-cites a:hover {
+  color: var(--wiki-link);
+  text-decoration-color: currentColor;
+}
+/* Off-site links say so with a glyph; the hover preview says it in words. */
+.comic-wiki a.external { display: inline-flex; align-items: center; gap: 3px; }
+.comic-wiki .external__icon { font-size: 0.85em; opacity: 0.8; }
+/* Notes, References, Sources, External links: end matter, each its own
+   section in the footer grid, on the subheading role so it stays lighter than
+   the article's sections. Columns collapse to one under 800, where the
+   article layout stacks too. */
+.apparatus { margin: 0; color: #f5f5f5; }
+.apparatus h2 { margin: 0; font: var(--type-h3); color: inherit; border: 0; padding: 0; }
+.apparatus h2 + * { margin-top: var(--space-8); }
+.apparatus__note { margin: 0 0 var(--space-8); font: var(--type-label); color: var(--wiki-muted); }
+/* The footer date: quiet, under the actions band. */
+.wiki-updated { flex: 1 0 100%; margin: var(--space-4) 0 0; text-align: center; font: var(--type-label); color: var(--wiki-muted); }
+/* A citation mark lands on its entry: the row lights up, then settles. */
+@keyframes ref-flash { 0% { background: rgba(144, 185, 255, 0.28); } 100% { background: rgba(144, 185, 255, 0.1); } }
+.apparatus__list li { scroll-margin-top: calc(var(--wiki-rail-top) + 24px); border-radius: 4px; }
+.apparatus__list li:target,
+.apparatus__list li:focus { background: rgba(144, 185, 255, 0.1); animation: ref-flash 1.2s ease-out; outline: none; }
+.apparatus__list li:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-ring-offset); }
+.comic-wiki .apparatus a { color: var(--wiki-link); }
+.comic-wiki .apparatus a:hover { color: var(--wiki-link-hover); }
+.apparatus__list { margin: 0; padding-left: 28px; font: var(--type-label); }
+/* Two columns only once a list is long enough to need them; short lists stay
+   one entry to a line at full width. A grid with an explicit row count, not
+   CSS columns: column balancing re-splits the list whenever a hovered line
+   changes height by a pixel, and the second column shimmies. */
+.apparatus__list--columns { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; grid-auto-flow: column; }
+.apparatus__list li { break-inside: avoid; margin-bottom: 2px; padding-left: 2px; }
+.apparatus__list--sources { list-style: disc; }
+.apparatus__list--notes { list-style: lower-alpha; }
+/* The note mark in the prose: a lettered superscript in the same blue. */
+sup.note-mark { font-size: 0.7em; line-height: 0; margin-left: 1px; }
+sup.note-mark a { text-decoration: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.apparatus__back { display: inline-block; min-width: 18px; margin-right: 4px; color: var(--wiki-muted); }
+.apparatus__back a { color: var(--wiki-link); text-decoration: none; margin-right: 4px; }
+.apparatus__back a i { font-style: italic; font-size: 11px; vertical-align: super; }
+.apparatus__meta { color: var(--wiki-muted); }
+.apparatus cite { font-style: italic; }
+@media (max-width: 800px) { .apparatus__list--columns { grid-template-columns: 1fr; grid-auto-flow: row; grid-template-rows: none !important; } }
+/* The floating link preview. Fixed so it never disturbs the layout under it. */
+.link-preview { position: fixed; z-index: 30; width: 360px; display: flex; gap: 12px; align-items: flex-start; padding: 10px; background: #1c1c1e; border: 1px solid #3a3a3a; border-radius: 10px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55); font: var(--type-label); color: #f5f5f5; }
+.link-preview--external { pointer-events: none; }
+/* The card is a link for the reader and wiki kinds; it keeps the card's own colour, not the wiki blue. */
+.comic-wiki a.link-preview { color: #f5f5f5; text-decoration: none; }
+.comic-wiki a.link-preview:hover { border-color: #5a6a8a; text-decoration: none; }
+/* Picture left: a square crop for an article, a 4:3 contain for a spread. */
+.link-preview__thumb { flex: 0 0 auto; width: 84px; height: 84px; border-radius: 6px; background: #0a0a0a; object-fit: cover; display: block; }
+.link-preview__thumb--spread { width: 120px; height: 90px; object-fit: contain; }
+.link-preview__text { flex: 1 1 auto; min-width: 0; }
+.link-preview__title { margin: 0; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.link-preview__meta { margin: 1px 0 0; color: var(--wiki-muted); }
+.link-preview__lead { margin: 6px 0 0; color: #d0d0d0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.link-preview--external { border-color: #5a3a3a; }
+/* The same preview as a sheet, for a touch screen. The drawer is a portal, so
+   it carries its own colours and not the article's variables. */
+.cite-sheet.MuiPaper-root { box-sizing: border-box; width: 100%; max-width: 560px; margin: 0 auto; padding: 16px 16px max(16px, env(safe-area-inset-bottom)); background: #1c1c1e; background-image: none; border: 1px solid #3a3a3a; border-bottom: 0; border-radius: 16px 16px 0 0; color: #f5f5f5; }
+.cite-sheet__art { display: block; width: 100%; aspect-ratio: 4 / 3; max-height: 44dvh; object-fit: contain; background: #0a0a0a; border-radius: 8px; }
+.cite-sheet__title { margin: 14px 0 0; font: var(--type-h3); }
+.cite-sheet__meta { margin: 2px 0 0; font: var(--type-body2); color: #aaaab0; }
+.cite-sheet__actions { display: flex; gap: 12px; margin-top: 16px; }
+.cite-sheet__actions > * { flex: 1 1 0; min-height: 48px; }
+.cite-sheet__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 24px; margin-top: 14px; }
+.cite-sheet__links a { padding: 12px 0; font: var(--type-body2); color: #5d91f1; text-underline-offset: 3px; }
+/* The phone's contents sheet: the rail's list at reading size, each row a full-width target, the section being read marked by a bar and white words. */
+.contents-sheet.MuiPaper-root { max-height: 80dvh; display: flex; flex-direction: column; }
+.contents-sheet__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.contents-sheet__head .cite-sheet__title { margin: 0; }
+.contents-sheet nav { display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; font: var(--type-body2); }
+.contents-sheet nav a { display: block; padding: 12px 0 12px 12px; border-left: 2px solid transparent; color: #c8c8cc; text-decoration: none; }
+.contents-sheet nav a.subheading { padding-left: 28px; }
+.contents-sheet nav a.subheading--4 { padding-left: 44px; }
+.contents-sheet nav a[aria-current] { border-left-color: #f5f5f5; color: #f5f5f5; font-weight: 500; }
+.contents-sheet .contents-subsections { display: block; margin: 0; }
+.comic-wiki a:focus-visible,
+.comic-wiki select:focus-visible,
+.wiki-table:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* Header: breadcrumb, then the title with its spoiler note attached (8), then
+   24 to the article. No rule under the title: the room is the structure. The
+   breadcrumb is Body 2, not the label size: it is the way back, and it read
+   too small at 13 (creator, September 25). */
+.wiki-breadcrumb {
+  font: var(--type-body2);
+}
+.wiki-breadcrumb + .wiki-heading {
+  margin-top: var(--space-20);
+}
+.wiki-heading {
+  margin: 0;
+  padding: 0;
+}
+.wiki-heading h1 {
+  font: var(--type-article-title);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.wiki-heading + .article-layout {
+  margin-top: var(--space-24);
+}
+/* The issue guide's opening: the button and one quiet line beside it, on
+   the page itself (a boxed panel read as an alert, creator, September 27,
+   2026); on a phone the button takes the width. */
+.wiki-issue-lead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  margin: var(--space-12) 0 0;
+}
+.wiki-issue-lead > a { flex-shrink: 0; }
+.wiki-issue-lead__note {
+  margin: 0;
+  font: var(--type-label);
+  color: var(--wiki-muted);
+}
+.article-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 48px;
+}
+/*
+  The rail is on the right, with the prose in the first column. The aside stays
+  FIRST in the DOM on purpose: when this collapses to one column on narrow
+  screens the infobox leads, the way it does on a wiki article. Explicit
+  placement is what moves it across, so source order and visual order can
+  differ per breakpoint.
+
+  Every rail rule uses the child combinator: the infobox is itself an <aside>
+  nested inside this one, so a descendant selector made the INFOBOX sticky with
+  its own scroll box, and it floated over the contents list beneath it.
+*/
+.article-layout > aside {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  /* The rail scrolls with the page rather than pinning. A pinned rail needs a
+     viewport cap and a scrollbar of its own to keep its bottom reachable, and
+     that scroll box is what the contents list must not sit in: the contents is
+     a list that collapses, so it is either open at full height or shut. */
+}
+.article-layout article {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  /* The reading column, in the Light (styles/type-tokens.css): 16 on 24 on a phone and 18 on 27 on a desk. */
+  font: var(--type-prose);
+}
+.article-layout > aside nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  font: var(--type-label);
+}
+.article-layout summary {
+  font: var(--type-control);
+  margin-bottom: var(--space-12);
+  /* Native summary does not take a pointer cursor on its own, and the
+     disclosure triangle is part of the element, so this covers the arrow too. */
+  cursor: pointer;
+  /* Repeated open/close clicks otherwise start selecting the label text. */
+  user-select: none;
+  /* The native marker is replaced by a smaller triangle with room after it
+     (creator, September 26): right when shut, down when open. */
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.article-layout summary::-webkit-details-marker {
+  display: none;
+}
+.article-layout summary::before {
+  content: "";
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid currentColor;
+  transform: rotate(-90deg);
+}
+.article-layout details[open] > summary::before {
+  transform: none;
+}
+.article-layout summary:hover {
+  color: var(--wiki-link-hover);
+}
+.article-layout summary:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+.article-layout > aside .subheading {
+  padding-left: 12px;
+}
+/* Breathing room under the infobox. The subsections are always shown under
+   their heading; the one fold is the whole list, on a phone. */
+.article-contents {
+  padding-top: var(--space-8);
+}
+.contents-subsections {
+  display: grid;
+  gap: 5px;
+  margin: 6px 0 8px;
+}
+.article-layout > aside .subheading--4 {
+  padding-left: 24px;
+}
+
+/* The passages. Each block in the flow starts with no margin of its own; the
+   relationship rules below give every gap to the block that follows. The reset
+   is kept at one class of specificity on purpose: a class inside :is() would
+   lift it above the element-to-element rules and zero every gap they set. */
+.article-passage {
+  display: flow-root;
+}
+.article-passage > :is(h2, h3, h4, p, ul, ol, figure),
+.article-passage > .wiki-table,
+.article-passage > .equipment-details,
+.article-quote,
+.article-quote blockquote {
+  margin: 0;
+}
+.article-layout article :is(p, li) {
+  max-width: 65ch;
+  overflow-wrap: anywhere;
+  /* Widow control's second layer, where the browser has it; the render ties
+     the two words before every mark with no-break spaces regardless. */
+  text-wrap: pretty;
+}
+/* Section headings carry the article's structure by weight and room alone:
+   no rules under or over them (the creator pulled those on September 20). */
+/* The article's own headings carry no tracking and step down from the pixel
+   title in even moves (creator, November 21, 2026): a section is 25.6/32 on a
+   desk and a phone alike, a subsection 20/26 on a desk and 18/24 on a phone,
+   over prose at 18 and 16. At 32 the sans section competed with the 56 pixel title. The roles
+   themselves are the site's and stay where they are. */
+.article-layout article h2,
+.keep-reading > h2 {
+  font: var(--type-h2);
+  font-size: 1.6rem;
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+.article-layout article h2 {
+  scroll-margin-top: var(--wiki-rail-top);
+}
+.article-layout article h3 {
+  font: var(--type-h3);
+  letter-spacing: 0;
+  scroll-margin-top: var(--wiki-rail-top);
+}
+.article-layout article h4 {
+  font: inherit;
+  font-weight: 500;
+  scroll-margin-top: var(--wiki-rail-top);
+}
+/* Heading to its first block: 12 under a section, 8 under a subsection. A
+   floated panel renders between the heading and its first paragraph, so the
+   second selector reaches past it. */
+.article-passage > h2 + :not(.article-panel),
+.article-passage > h2 ~ .article-panel + :not(.article-panel) {
+  margin-top: var(--space-12);
+}
+.article-passage > :is(h3, h4) + :not(.article-panel),
+.article-passage > :is(h3, h4) ~ .article-panel + :not(.article-panel) {
+  margin-top: var(--space-8);
+}
+/* The hatnote, "Main article: K-Crew", belongs to its heading: 4 under it,
+   in the quiet size and set in 16 from the prose's edge so it reads as a
+   note on the heading and not the section's first line, then the heading's own gap to the section's first
+   block. A floated panel after it keeps the room it has after a heading. */
+.article-passage > :is(h2, h3, h4) + .article-hatnote {
+  margin: var(--space-4) 0 0;
+  padding-left: var(--space-16);
+  font: var(--type-body2);
+  color: var(--wiki-muted);
+}
+.article-passage > h2 + .article-hatnote + :not(.article-panel) { margin-top: var(--space-12); }
+.article-passage > :is(h3, h4) + .article-hatnote + :not(.article-panel) { margin-top: var(--space-8); }
+.article-passage > .article-hatnote + :is(.article-panel, .wiki-table--pictures, .equipment-details) { margin-top: var(--space-16); }
+/* Passage to passage: the room above the next heading. */
+.article-passage--h2 { margin-top: var(--space-40); }
+.article-passage--h3,
+.article-passage--h4 { margin-top: var(--space-24); }
+.article-passage--empty + .article-passage { margin-top: var(--space-20); }
+.article-passage--quoted { margin-top: var(--space-32); }
+.article-passage--lead { margin-top: 0; }
+/* Prose relationships. */
+.article-passage > p + p { margin-top: var(--space-12); }
+.article-passage > p + :is(ul, ol) { margin-top: var(--space-8); }
+.article-passage li + li { margin-top: var(--space-8); }
+.article-passage > :is(ul, ol) + :is(p, ul, ol) { margin-top: var(--space-12); }
+/* The reading weight is 300, from which `bolder` is only 400: strong text names the bold it means. */
+.article-layout article :is(strong, b) { font-weight: 600; }
+.article-passage > :is(p, ul, ol) + .wiki-table,
+.article-passage > .wiki-table + :is(p, ul, ol) { margin-top: var(--space-24); }
+.article-layout article :is(ul, ol) { padding-left: var(--space-24); }
+/* The introduction: the lead passage's first paragraph, then 24 to the body. */
+.article-passage--lead > p:first-of-type { font: var(--type-prose-intro); }
+.article-passage--lead > p:first-of-type + p { margin-top: var(--space-24); }
+
+/* Figures. The image is a block, its caption 8 below it inside the figure.
+   Floats keep 24 from the prose beside and below them. */
+.article-passage > .article-panel {
+  float: right;
+  clear: right;
+  width: 36%;
+  max-width: 288px;
+  margin: 0 0 var(--space-24) var(--space-24);
+}
+.article-passage > .article-panel--left {
+  float: left;
+  clear: left;
+  margin: 0 var(--space-24) var(--space-24) 0;
+}
+.article-passage > :is(h2, h3) + .article-panel { margin-top: var(--space-16); }
+/* Every wiki image sits on the same white ground with the same 8px corners as
+   the equipment rows (creator, September 24): the art is ink on paper, so the
+   frame is paper. */
+.article-panel > .artwork-open,
+.comic-gallery figure > .artwork-open,
+.infobox__media .artwork-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: zoom-in;
+  font: inherit;
+}
+.artwork-open:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+/* A <picture> is inline by default; as a block it adds no line box around the
+   image it wraps (the infobox uses one for the phone crop). */
+.comic-wiki picture {
+  display: block;
+}
+.article-panel img,
+.comic-gallery img,
+.infobox__media img,
+.equipment-item__art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+.article-panel figcaption,
+.comic-gallery figcaption,
+.infobox__caption {
+  font: var(--type-label);
+  color: var(--wiki-muted);
+}
+.article-panel figcaption,
+.comic-gallery figcaption {
+  margin-top: var(--space-8);
+}
+.article-panel figcaption a {
+  white-space: nowrap;
+}
+.article-panel,
+.artwork-anchor,
+#comic-gallery {
+  scroll-margin-top: var(--wiki-rail-top);
+}
+/* The quote: the subject's own line, Book at 28/35 in sentence case, with a
+   quiet rule to say it is a quotation. 32 above and below, 40 before the next
+   section (the passage rules), attribution 12 under the line. */
+.article-quote {
+  padding: 0 0 0 var(--space-20);
+  border-left: 2px solid var(--wiki-border);
+}
+.article-quote blockquote {
+  font: var(--type-quote);
+  color: inherit;
+  max-width: 32ch;
+  text-wrap: balance;
+}
+.article-quote blockquote + figcaption {
+  margin-top: var(--space-12);
+}
+.article-quote figcaption {
+  font: var(--type-label);
+  color: var(--wiki-muted);
+}
+.article-quote figcaption a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.article-quote figcaption a:hover {
+  color: var(--wiki-link);
+}
+.article-quote + h2 { margin-top: var(--space-40); }
+/* The closing gallery: 40 above like a section, 16 from its heading to the
+   grid, 24 between figures. */
+#comic-gallery { margin-top: var(--space-40); }
+#comic-gallery > h2 { margin: 0; }
+#comic-gallery > h2 + .comic-gallery { margin-top: var(--space-16); }
+.comic-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-24);
+}
+.comic-gallery figure {
+  margin: 0;
+}
+
+/* The footer: 40 above like a section; then Keep reading, the end matter and
+   the actions, 24 apart, in the supporting role. */
+.article-layout footer {
+  border-top: 1px solid var(--wiki-border);
+  margin-top: var(--space-40);
+  padding: var(--space-12) 0 0;
+}
+.wiki-article-footer { display: grid; gap: var(--space-24); font: var(--type-body2); }
+.wiki-footer-links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.wiki-footer-links:empty { display: none; }
+/* Keep reading: the index's article cards, sized for the article column. The
+   heading is a section's; its one line sits 12 under it, the cards 16 on. */
+.keep-reading { display: grid; gap: var(--space-12); }
+.keep-reading > h2 { margin: 0; }
+.keep-reading__lede { margin: 0; color: var(--wiki-text, #f5f5f5); }
+/* Everything after the heading group sits 16 apart: the grid's 12 plus 4. */
+.keep-reading > :is(.keep-reading__cards, p, ul, nav) { margin-top: var(--space-4); }
+.keep-reading__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-16);
+}
+.keep-reading__cards:empty { display: none; }
+.keep-reading > p { margin-bottom: 0; }
+.keep-reading > ul { margin-bottom: 0; padding-left: var(--space-24); }
+.wiki-footer-links a { display: inline-block; padding: 4px 0; }
+/* The closing pair of actions: a band of its own, centred, on the paper
+   surface, so the invitation to read stands apart from the apparatus. Colour
+   belongs to the design-system Button, not to this stylesheet. */
+.wiki-footer-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-16); margin: 0; padding: var(--space-24); background: var(--wiki-paper); border-radius: 16px; }
+
+/* Article infobox: standing facts, so the prose never restates them. A
+   compact panel: 20 of padding, name then media then caption then rows, the
+   label 4 above its value, 12 between groups (the hairline's row owns it). */
+.infobox {
+  border: 1px solid var(--wiki-border);
+  border-radius: 12px;
+  background: var(--wiki-paper);
+  padding: var(--space-20);
+  margin-bottom: var(--space-16);
+}
+.infobox__name {
+  font: var(--type-h3);
+  margin: 0 0 var(--space-12);
+}
+.infobox__media img {
+  border-radius: 0;
+}
+.infobox__media .artwork-open {
+  display: block;
+}
+.infobox__media + .infobox__caption {
+  margin: var(--space-8) 0 0;
+}
+.infobox__caption {
+  margin: 0;
+}
+.infobox__placeholder {
+  aspect-ratio: 3 / 4;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: #1e1e1e;
+  color: var(--wiki-muted);
+  font: 28px var(--font-mono);
+}
+.infobox__placeholder--brief {
+  place-items: center;
+  padding: 18px;
+  font: italic var(--type-label);
+  text-align: center;
+  border: 1px dashed var(--wiki-border);
+  background: transparent;
+}
+.infobox__placeholder--brief p { margin: 0; }
+.infobox__rows {
+  margin: var(--space-12) 0 0;
+  display: grid;
+  gap: 0;
+  font: var(--type-body2);
+}
+.infobox__rows > div {
+  display: grid;
+  gap: var(--space-4);
+}
+.infobox__rows > div + div {
+  margin-top: var(--space-12);
+  padding-top: var(--space-12);
+  border-top: 1px solid var(--wiki-border);
+}
+.infobox__rows dt {
+  color: var(--wiki-muted);
+  font: var(--type-label);
+}
+.infobox__rows dd {
+  margin: 0;
+}
+.wiki-table {
+  max-width: 100%;
+  overflow: auto;
+  border: 1px solid var(--wiki-border);
+  border-radius: 8px;
+}
+.wiki-table table {
+  border-collapse: collapse;
+  min-width: 560px;
+  width: 100%;
+  font: var(--type-body2);
+}
+.wiki-table td,
+.wiki-table th {
+  padding: 14px 16px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--wiki-border);
+}
+.wiki-table th {
+  background: var(--wiki-paper);
+  font-weight: 500;
+}
+.wiki-table tr:last-child td {
+  border: 0;
+}
+/* The editorial table (two columns): a name or an issue, then what it means,
+   at the article's reading scale. No box, no scroll surface; the first
+   column takes its own width and the description takes the rest, so the
+   content sets the proportion. */
+.wiki-table--editorial {
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+.wiki-table--editorial table {
+  min-width: 0;
+  font: var(--type-prose);
+}
+.wiki-table--editorial th {
+  background: none;
+  font: var(--type-label);
+  color: var(--wiki-muted);
+  padding: 0 32px 10px 0;
+}
+.wiki-table--editorial td {
+  padding: 14px 32px 14px 0;
+}
+.wiki-table--editorial td:last-child,
+.wiki-table--editorial th:last-child {
+  padding-right: 0;
+}
+.wiki-table--editorial td:first-child {
+  width: 1%;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+/* The picture table (picture-table.ts): a drawing from the comic and what it
+   shows, one row each. The picture keeps the crop's own shape on the paper
+   ground every wiki image has; beside it the who (label, with a headshot),
+   the row's title and its description stack. No box and no scroll surface. */
+.wiki-table--pictures {
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+.article-passage > :is(h2, h3, h4) + .wiki-table--pictures { margin-top: var(--space-16); }
+.wiki-table--pictures table,
+.wiki-table--pictures tbody { display: block; min-width: 0; }
+.wiki-table--pictures tbody tr {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  column-gap: var(--space-24);
+  align-items: start;
+  padding: var(--space-20) 0;
+  border-bottom: 1px solid var(--wiki-border);
+}
+.wiki-table--pictures tbody tr:first-child { padding-top: 0; }
+.wiki-table--pictures tbody tr:last-child { padding-bottom: 0; border-bottom: 0; }
+.wiki-table--pictures td {
+  display: block;
+  grid-column: 2;
+  padding: 0;
+  border: 0;
+}
+.wiki-table--pictures .picture-row__art { grid-column: 1; grid-row: 1 / span 3; }
+.picture-row__art > .artwork-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: zoom-in;
+  font: inherit;
+}
+.picture-row__art img { display: block; width: 100%; height: auto; }
+/* A row that shows another article: its picture is a link to it. */
+.picture-row__link { display: block; background: #fff; border-radius: 8px; overflow: hidden; }
+/* A table of headshots alone: a narrow square column, on a phone too. */
+.wiki-table--faces tbody tr { grid-template-columns: 128px minmax(0, 1fr); column-gap: var(--space-20); }
+.wiki-table--pictures td.picture-row__title:nth-child(2) { margin-top: 0; }
+.wiki-table--pictures .picture-row__who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  font: var(--type-label);
+  color: var(--wiki-muted);
+}
+.picture-row__face { width: 32px; height: 32px; border-radius: 6px; object-fit: cover; background: #fff; }
+.wiki-table--pictures .picture-row__title { margin-top: var(--space-8); font: var(--type-h3); }
+.wiki-table--pictures .picture-row__text { margin-top: var(--space-8); font: var(--type-prose); max-width: 65ch; text-wrap: pretty; }
+
+/* Layout breakpoint: the rail collapses into one column. */
+@media (max-width: 800px) {
+  .article-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  /* One column, so drop the explicit placement and let source order stand:
+     infobox and contents first, then the article. */
+  .article-layout > aside,
+  .article-layout article {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .article-layout > aside {
+    margin-bottom: var(--space-24);
+  }
+  /* One column, one shape (creator, September 25): every infobox picture is
+     a 4:3 box the art fills, whatever the file's own ratio, so the panel
+     reads the same on every article. A 16:9 phone crop loses its sides, a
+     3:4 portrait keeps its head (the frame sits a quarter down). Issues are
+     the exception: a cover keeps its shape, on its own white paper, capped
+     at 240 tall. */
+  .infobox__media .artwork-open {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .infobox__media .artwork-open > div {
+    height: 100%;
+    aspect-ratio: auto !important;
+  }
+  .infobox__media picture,
+  .infobox__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 25%;
+    border-radius: 0;
+  }
+  .infobox--issue .infobox__media .artwork-open {
+    display: flex;
+    justify-content: center;
+    aspect-ratio: auto;
+    background: transparent;
+    border-radius: 0;
+  }
+  .infobox--issue .infobox__media .artwork-open > div {
+    height: auto;
+    min-width: 160px;
+    max-width: 100%;
+    max-height: 240px;
+  }
+  /* The height is set, not capped: with the file's size on the element the
+     browser knows the cover's box before the file lands, where an auto
+     height stood at nothing and the page dropped 240 when it arrived. */
+  .infobox--issue .infobox__media img {
+    width: auto;
+    height: 240px;
+    max-width: 100%;
+    margin: 0 auto;
+    object-fit: contain;
+    background: #fff;
+    border-radius: 8px;
+  }
+  .infobox__placeholder {
+    max-width: 200px;
+    margin: 0 auto;
+  }
+  .comic-gallery {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Ramp breakpoint: the mobile pairs of every desktop / mobile gap. */
+@media (max-width: 600px) {
+  .wiki-breadcrumb + .wiki-heading { margin-top: var(--space-16); }
+  .article-layout article h3 { font-size: 1.125rem; line-height: 1.3334; }
+  .wiki-heading + .article-layout { margin-top: var(--space-20); }
+  .article-passage--h2 { margin-top: var(--space-32); }
+  .article-passage--empty + .article-passage { margin-top: var(--space-16); }
+  .article-passage--quoted { margin-top: var(--space-24); }
+  .article-passage--lead > p:first-of-type + p { margin-top: var(--space-20); }
+  .article-passage > :is(p, ul, ol) + .wiki-table,
+  .article-passage > .wiki-table + :is(p, ul, ol) { margin-top: var(--space-20); }
+  /* The editorial table stacks: the name or issue leads, the description
+     follows under it, one hairline per row; the header row stays in the
+     document for its columns' names. */
+  .wiki-table--editorial thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .wiki-table--editorial table,
+  .wiki-table--editorial tbody { display: block; }
+  .wiki-table--editorial tbody tr { display: block; padding: var(--space-12) 0; border-bottom: 1px solid var(--wiki-border); }
+  .wiki-table--editorial tbody tr:last-child { border-bottom: 0; }
+  .wiki-table--editorial td { display: block; width: auto; padding: 0; border: 0; white-space: normal; }
+  .wiki-table--editorial td + td { margin-top: var(--space-4); font: var(--type-body2); color: var(--wiki-muted); }
+  /* The picture table stacks: the picture, then its words under it. */
+  .wiki-table--pictures tbody tr { display: block; padding: var(--space-24) 0; }
+  .wiki-table--pictures .picture-row__art { max-width: 480px; margin-bottom: var(--space-12); }
+  .wiki-table--faces tbody tr { display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: var(--space-16); padding: var(--space-16) 0; }
+  .wiki-table--faces .picture-row__art { margin-bottom: 0; }
+  .article-quote blockquote + figcaption { margin-top: var(--space-8); }
+  .article-quote + h2 { margin-top: var(--space-32); }
+  #comic-gallery { margin-top: var(--space-32); }
+  #comic-gallery > h2 + .comic-gallery { margin-top: var(--space-12); }
+  .comic-gallery { gap: var(--space-20); }
+  .article-layout footer { margin-top: var(--space-32); }
+  .wiki-footer-actions { padding: var(--space-20); }
+  .wiki-issue-lead { flex-direction: column; align-items: stretch; gap: var(--space-8); }
+  .wiki-issue-lead__note { text-align: center; }
+  .infobox { padding: var(--space-16); }
+  /* Floated panels stack: full width, centred, 12 under a heading, 20 on. */
+  .article-passage > .article-panel,
+  .article-passage > .article-panel--left {
+    float: none;
+    clear: both;
+    width: 100%;
+    max-width: 400px;
+    margin: var(--space-12) auto var(--space-20);
+  }
+  .article-passage > :is(h2, h3) + .article-panel,
+  .article-passage > .article-hatnote + :is(.article-panel, .equipment-details) { margin-top: var(--space-12); }
+}
+
+/* Status row: the value is the spoiler, so it sits behind a reveal. Value on
+   the left once shown, the bracketed link on the right either way. The link
+   is a button for the toggle, dressed as the page's links so it reads as
+   fandom's [Show status]. */
+.infobox__status dd {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.infobox__status-toggle {
+  margin-left: auto;
+  padding: 0;
+  font: inherit;
+  color: var(--wiki-link);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.infobox__status-toggle:hover {
+  color: var(--wiki-link-hover);
+  text-decoration-thickness: 2px;
+}
+
+/* Equipment: one row per item, the art beside its caption, the way the
+   character wikis lay out a fighter's tools. The art keeps its white ground
+   (the export is 4:3 on white already, so no mat of its own); the caption is
+   supporting prose with the bold name carrying the item. A slot without
+   packaged art shows the shared placeholder naming what belongs there. 16
+   under the section heading (heading to image), 24 between rows, 24 from art
+   to caption; phones stack the art over its caption, 8 apart. */
+.article-passage > h2 + .equipment-details { margin-top: var(--space-16); }
+.equipment-details { display: flex; flex-direction: column; gap: var(--space-24); }
+.equipment-item {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: var(--space-24);
+  align-items: start;
+  margin: 0;
+}
+.equipment-item__art {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 8px;
+  overflow: hidden;
+  font: inherit;
+  text-align: inherit;
+}
+.equipment-item__art--image { cursor: zoom-in; }
+/* The scene under the caption: the way into the comic now that the picture
+   opens the gallery. */
+.equipment-item__comic {
+  display: inline-block;
+  margin-top: var(--space-8);
+  font: var(--type-label);
+}
+.equipment-item__art--image {
+  background: #fff;
+}
+.equipment-item__art img { aspect-ratio: 4 / 3; }
+.equipment-item__art:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-ring-offset); }
+.equipment-item figcaption { font: var(--type-body2); }
+.equipment-item figcaption p { margin: 0; }
+.equipment-item figcaption p + p { margin-top: var(--space-12); }
+@media (max-width: 600px) {
+  .article-passage > h2 + .equipment-details { margin-top: var(--space-12); }
+  .equipment-details { gap: var(--space-20); }
+  .equipment-item { grid-template-columns: 1fr; gap: var(--space-8); }
+  .equipment-item__art { max-width: 300px; }
+}
+
+/* An article's own bar, installed on a phone (ArticleDock.tsx): the tabs' place and size, four things a reader does with an article. It leaves and returns with the rest of the chrome. */
+.article-dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1100; display: flex; box-sizing: border-box; height: calc(65px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: #1a1a1a; border-top: 1px solid rgba(255, 255, 255, 0.12); transition: transform 200ms ease; }
+html.chrome-away .article-dock { transform: translateY(100%); }
+.article-dock__slot { display: flex; flex: 1 1 0; min-width: 0; }
+.article-dock__slot:empty { display: none; }
+.article-dock__button { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 0; background: transparent; color: rgba(255, 255, 255, 0.7); font: inherit; font-size: 0.7rem; line-height: normal; cursor: pointer; }
+.article-dock__button:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
+.article-dock__button[aria-pressed="true"] { color: #fff; }
+.article-dock__button[aria-pressed="true"] svg { color: #E90441; }
+.dock-sheet__rows { display: grid; margin: 12px -8px 0; }
+.dock-sheet__rows > * { display: flex; align-items: center; gap: 16px; min-height: 48px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: #f5f5f5; font: var(--type-control); text-align: left; text-decoration: none; cursor: pointer; }
+.dock-sheet__rows > *:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
+.dock-sheet__gap { width: 24px; height: 24px; flex-shrink: 0; }

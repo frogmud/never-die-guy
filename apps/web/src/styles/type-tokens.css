@@ -1,0 +1,89 @@
+/*
+ * NDG type tokens: the semantic family and weight contract for CSS.
+ * Mirrors tokens.fonts in @neverdieguy/tokens (the TS side); keep the two in
+ * step. The sans, the mono and the pixel face are declared by
+ * src/styles/ndg-faces.css: the company's own faces since November 21, 2026
+ * (docs/typography/ndg-suite-plan.md). The comic and editorial aliases are
+ * declared by nothing here and fall through to their stacks. Fallbacks keep
+ * the page readable if a face does not arrive; they do not try to match line
+ * breaks.
+ *
+ * The sizes in the comments are at a 16px root, the Default text size
+ * (utils/text-size.ts).
+ */
+:root {
+  --font-ui: "NDG Sans", Arial, Helvetica, sans-serif;
+  --font-mono: "NDG Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --font-pixel: "NDG Pixel", "m6x11plus", monospace;
+  --font-comic: "NDG Comic", "Nunito", ui-rounded, system-ui, sans-serif;
+  --font-comic-compact: "NDG Comic Compact", "NDG Comic", "Nunito", ui-rounded, system-ui, sans-serif;
+  --font-editorial: "NDG Editorial", Georgia, "Times New Roman", serif;
+
+  /* Semantic weights, mapped to the cuts that actually ship. The UI face has
+     no 700: bold is Semibold 600, and a 700 request resolves to it. */
+  --font-weight-light: 300; /* the Diepedia's reading column */
+  --font-weight-book: 350; /* body and caption */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 600;
+  --font-weight-comic-dialogue: 700; /* Compact Bold Italic */
+  --font-weight-comic-caption: 800;  /* Extrabold Italic */
+}
+
+/* No faux bold or faux italic anywhere: a missing emphasis cut shows as the
+   nearest real cut, never as a synthesized one. */
+html {
+  font-synthesis: none;
+}
+
+/*
+ * The role ramp and the spacing contract (September 24, 2026), mirroring
+ * tokens.type and tokens.space. A role is one `font` shorthand, so a rule
+ * writes `font: var(--type-body1)` once and never restates a size. The
+ * shorthand resets font-variant-numeric; set `tabular-nums` after it where
+ * a readout needs it. Mobile pairs switch at 600px, the ramp's one breakpoint.
+ */
+:root {
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-64: 64px;
+
+  --tracking-title: -0.02em;
+  --tracking-section: -0.01em;
+
+  --type-page-title: 600 3rem/1.0834 var(--font-ui);          /* 48/52 */
+  --type-article-title: 700 3.5rem/1 var(--font-pixel);       /* 56/56 */
+  --type-h2: 500 1.75rem/1.2143 var(--font-ui);               /* 28/34 */
+  --type-h3: 500 1.25rem/1.3 var(--font-ui);                  /* 20/26 */
+  --type-intro: 350 1.25rem/1.5 var(--font-ui);               /* 20/30 */
+  --type-body1: 350 1.125rem/1.6112 var(--font-ui);           /* 18/29 */
+  --type-body2: 400 0.9375rem/1.4667 var(--font-ui);          /* 15/22 */
+  --type-control: 500 0.9375rem/1.3334 var(--font-ui);        /* 15/20 */
+  --type-label: 400 0.8125rem/1.3847 var(--font-ui);          /* 13/18 */
+  --type-stat: 500 2rem/1.125 var(--font-mono);               /* 32/36 */
+  --type-quote: 350 1.75rem/1.25 var(--font-ui);              /* 28/35 */
+  /* The Diepedia's reading column, in the Light: 12px between paragraphs (comic-wiki.css). */
+  --type-prose: 300 1.125rem/1.5 var(--font-ui);              /* 18/27 */
+  --type-prose-intro: 300 1.25rem/1.5 var(--font-ui);         /* 20/30 */
+}
+
+@media (max-width: 600px) {
+  :root {
+    --type-page-title: 600 2.25rem/1.1112 var(--font-ui);     /* 36/40 */
+    --type-article-title: 700 2.625rem/1 var(--font-pixel);   /* 42/42 */
+    --type-h2: 500 1.5rem/1.25 var(--font-ui);                /* 24/30 */
+    --type-intro: 350 1.125rem/1.5556 var(--font-ui);         /* 18/28 */
+    --type-body1: 350 1.0625rem/1.5883 var(--font-ui);        /* 17/27 */
+    --type-stat: 500 1.75rem/1.1429 var(--font-mono);         /* 28/32 */
+    --type-quote: 350 1.5rem/1.2917 var(--font-ui);           /* 24/31 */
+    --type-prose: 300 1rem/1.5 var(--font-ui);                /* 16/24 */
+    --type-prose-intro: 300 1.125rem/1.5556 var(--font-ui);   /* 18/28 */
+  }
+}
