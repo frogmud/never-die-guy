@@ -129,7 +129,7 @@ export const theme = createTheme({
     fontFamily: dsFonts.primary,
     // The role ramp (tokens.type, September 24, 2026). MUI body1 is the
     // interface default (CssBaseline and every bare Typography), so it carries
-    // Body 2 at 15/22; article prose (Body 1, 18/29) is scoped through
+    // Body 2 (16/24); article prose (Body 1, 20/32, 18/28 on a phone) is scoped through
     // styles/type.ts and the wiki stylesheet, never the theme. h4 to h6 keep
     // MUI's ramp monotonic for existing call sites; they are interface
     // emphasis, Medium 500. Mobile pairs switch at the sm breakpoint.

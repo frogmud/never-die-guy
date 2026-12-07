@@ -3,12 +3,12 @@
     "version": "1.0.1",
     "date": "2026-12-07",
     "file": "never-die-guy-1.0.1.zip",
-    "size": 388173,
-    "sha256": "72f08de5b5046f4de8fff3df94980567dc4f1e46d59c21488e686beb5552e96d",
+    "size": 388165,
+    "sha256": "9470b7b0a8982a8ecaea0776d6bdbea807cb93037f8789f9cef63943b76ce41e",
     "withComic": {
       "file": "never-die-guy-1.0.1-with-comic.zip",
-      "size": 183494021,
-      "sha256": "fc0c4b7dc6a647ebedf971c3a459111b5da1dce791b11e54f853870110dfe196"
+      "size": 183494013,
+      "sha256": "b910094726d743fc8111707df49e4bcc903b2f1fa06da7ad0476d3eef67205a3"
     },
     "notes": []
   }

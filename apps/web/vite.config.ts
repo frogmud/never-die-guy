@@ -72,9 +72,8 @@ function readCommit(): string {
 
 /**
  * `<meta name="ndg-build">` in the built HTML only, never in index.html
- * itself. The trademark evidence script (scripts/release/evidence.mjs) records
- * it beside the footer's version, so a screenshot names the deployment it
- * shows (October 17, 2026).
+ * itself, so a page in hand names the commit it was built from (October 17,
+ * 2026).
  */
 function buildMeta(): Plugin {
   return {

@@ -17,8 +17,8 @@ The comic follows an ordinary workday as it becomes harder to finish. People nee
 The site holds the comic, its wiki and an arcade.
 
 - **Read:** `/read` opens the comic. The shelf lists the issues; `/read?spread=<id>` opens the reader on a page.
-- **Wiki:** `/wiki` covers the people, places and events. References open the source comic in a separate reader window. Production serves the release snapshot in `content/wiki/published.json`; the `staging` branch adds `content/wiki/staging/`, which is where the articles are while the site is closed.
-- **Play:** `/play` opens the dice table, on every build.
+- **Wiki:** `/wiki` covers the people, places and events. References open the source comic in a separate reader window. The articles are in `content/wiki/published.json`.
+- **Play:** `/play` opens K-Crew through JC, a side-scrolling brawler. Its Roll dice button leads to the dice table at `/play/table`.
 
 HERO CORP supplies the advertisements.
 
@@ -42,30 +42,29 @@ Most money after five rounds wins. A tie goes to one sudden-death round.
 
 Play against the house or pass the screen between two people. Names only. No account.
 
-Matches live in memory. The session purse keeps the bills a player has won through reloads using `sessionStorage`. Closing the tab ends the session. Beyond that, `localStorage` holds only the site's settings and the sound and animation switches. Nothing about a game is ever saved.
+Matches live in memory. The session purse keeps the bills a player has won through reloads using `sessionStorage`. Closing the tab ends the session. Beyond that, `localStorage` holds settings, the reader's place and bookmarks, saved articles and recent wiki searches. No match is ever saved.
 
 The table has no decision countdown and no timers in game flow. A result renders the moment it happens, and the only timing hook is the dice animation's end, which gates the house's next move. HERO CORP runs an ad between matches.
 
 The engine is a pure reducer (`packages/ai-engine/src/games/ceelo/table.ts`). It never rolls: the screen rolls with a seeded generator and passes the dice in the action, so tests hand in fixed dice and React's StrictMode cannot advance the generator twice.
 
-## The battle
-
-The battle, a three-lane draft game built on the same dice rules, is retired. It left the repository on December 5, 2026, and `/play/table`, `/play/battle` and `/battle` each redirect to `/play`. Git history has it.
-
 ## Project structure
 
 ```text
 apps/
-  web/            # @ndg/web: game, wiki and comic reader
+  web/            # @ndg/web: the comic reader, the wiki and the games
   hero-corp/      # @ndg/hero-corp: the company site
   bones/          # @ndg/bones: design system site for neverdie.design
+  game-brawler/   # K-Crew through JC, the brawler the site plays at /play
+  game-computer/  # the packaging of the computer download
+  game-ios/       # @ndg/game-ios: the iPhone app's shell
 packages/
-  ai-engine/      # @ndg/ai-engine: the dice engine, NPC data and chatbase
+  ai-engine/      # @ndg/ai-engine: the dice engine and NPC data
   tokens/         # @neverdieguy/tokens: public design tokens
   ui/             # @neverdieguy/ui: public MUI component library
 ```
 
-The `@neverdieguy/*` packages are the published design system. The `@ndg/*` packages stay private.
+The `@neverdieguy/*` packages are the design system, published on npm. The `@ndg/*` packages are the sites' own: the code is here to read, and none of it is published to npm.
 
 Every package builds with plain `tsc` to `dist/`, and consumers import the built output. After editing `packages/ai-engine`, `tokens` or `ui`, rebuild that package (`pnpm --filter <name> build`) before its changes reach the apps.
 
@@ -92,18 +91,20 @@ Tests use `node --test`:
 pnpm test                    # Run the standard test suite
 pnpm test:dependencies       # Dependency compatibility
 pnpm test:wiki               # Wiki and reader checks
-pnpm test:wiki:sources       # Wiki source packets against the content pipeline
 pnpm test:web                # Web app checks
 pnpm test:engine             # Game engine checks
 pnpm test:hero-corp          # Company site and editorial boundaries
-pnpm test:release            # Public export checks
+pnpm test:bones              # Design system registry
+pnpm test:brawler            # The brawler
+pnpm test:computer           # The computer download
+pnpm test:ios                # The iPhone app's shell
 ```
 
 The web checks include a route test that builds the app and mounts every route in jsdom at desktop and phone widths, as a preview build and as a production build, and fails on any throw or missing page title.
 
 The workspace sets `minimumReleaseAge: 1440`. New npm releases wait a day before installation. This is a supply-chain cooldown, not a break: an install that fails on a fresh release will pass tomorrow.
 
-`main` deploys production. `staging` is `main` plus the wiki's staging snapshot and deploys the preview.
+`main` deploys production.
 
 ### Out for art
 
@@ -113,9 +114,9 @@ The variable lives in the Vercel project settings. Remove it and redeploy to reo
 
 The closure covers routes. Files under `apps/web/public/` remain available at their URLs. The build also adds a `noindex` robots tag to the page, so a crawler that never runs scripts still knows the site is closed.
 
-### Public export
+### The public repository
 
-The public repository is cut from this one by `scripts/release/export-public.mjs` following `scripts/release/public-manifest.json`. The export leaves out the private artwork ledgers, the font kit, the chatbase and the planning documents, and rewrites the lines that pointed at them. `pnpm test:release` checks that nothing private travels. Links below marked private point at files that stay here.
+[frogmud/never-die-guy](https://github.com/frogmud/never-die-guy) is a copy of the repository the work happens in, without the planning notes, the artwork records and the dialogue scripts. Changes arrive there as sync commits. Some comments name files that were left out.
 
 ## Type
 
@@ -132,7 +133,7 @@ The sites set NEVER DIE GUY's own typefaces, the NDG suite, drawn in `scripts/fo
 
 The sans has no 700 cut, so bold in the interface is Semibold 600 and a request for 700 resolves to it. Code never names a family string: it reads `tokens.fonts.*` or the `--font-*` CSS variables, and a build without the fonts falls through to the system stack.
 
-The fonts are the publisher's own and are in this repository so the sites build. They are not part of the public packages, and the MIT licence on the code ([LICENSE](LICENSE)) does not cover them: all rights are reserved.
+The fonts are the publisher's own and are in this repository so the sites build. They are not part of the public packages, and the MIT license does not cover them ([NOTICE.md](NOTICE.md)).
 
 [Typography documentation](docs/typography/README.md) is the record. `scripts/fonts/ndg-suite/app.py` puts the cuts into each app.
 
@@ -141,16 +142,19 @@ The fonts are the publisher's own and are in this repository so the sites build.
 - **Interface:** React 19, Vite 7, MUI 7 and strict TypeScript.
 - **Rendering:** DOM. No 3D library is installed.
 - **State:** Pure game reducers through `useReducer`; React Context for sound and settings.
-- **Dialogue:** Generated offline by the canon pipeline in `packages/ai-engine/scripts` and shipped as data. No runtime AI service.
 - **Workspace:** Turborepo and pnpm.
 - **Hosting:** Static Vercel deployment from `main`. No serverless functions.
 
 ## Documentation
 
 - [Table engine](packages/ai-engine/src/games/ceelo/table.ts): reducer, house policy and rules.
-- [In-app artwork](content/wiki/in-app.md): artwork inventory and release boundaries (private).
+- [The brawler](apps/game-brawler/README.md): its sources, its rules and its two builds.
 - [HERO CORP](apps/hero-corp/README.md): company site and editorial rules.
-- [Current queue](docs/queue.md): remaining work (private).
+- [Release notes](docs/release/notes-1.0.1.md): what is in 1.0.1.
+
+## License
+
+The code is MIT ([LICENSE](LICENSE)). The comic, characters, artwork, writing, logos and typefaces are not: all rights are reserved. [NOTICE.md](NOTICE.md) has the list and where to ask.
 
 ---
 

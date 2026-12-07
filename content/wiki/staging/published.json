@@ -457,14 +457,14 @@
             "type": "paragraph",
             "content": [
               {
-                "text": "At the Dying Saucer wreckage a black cat with white paws rubs against NDG's boots and he names it "
+                "text": "At the Dying Saucer wreckage a "
               },
               {
-                "text": "Boots",
+                "text": "black cat",
                 "href": "/wiki/reference/boots"
               },
               {
-                "text": ", for the paws and for the boots. “You like my boots? I like yours too,” he tells it. "
+                "text": " with white paws rubs against NDG's boots. “Hi… you like my boots?” he asks it. “I like yours too.” "
               },
               {
                 "text": "11–12",
@@ -1632,14 +1632,6 @@
             "side": "left"
           },
           {
-            "id": "v1-037",
-            "cite": "33–34",
-            "caption": "Keith watches Kevin lie still on the arena floor. The uncontrolled discharges begin after this pause.",
-            "status": "Finished ink, November 11, 2026.",
-            "section": "the-dying-saucer",
-            "side": "right"
-          },
-          {
             "id": "v1-040",
             "cite": "43–44",
             "caption": "Keith reaches Kevin's badge while holding the cable. The discharge travels through the connection.",
@@ -1735,7 +1727,7 @@
           "value": "Alive"
         },
         "quote": {
-          "text": "Crazy this still boots up",
+          "text": "Crazy this isn’t broken",
           "source": "When restarting Never Die Guy to retrieve the supply drop",
           "issue": {
             "name": "Supply Drop",
@@ -11622,14 +11614,14 @@
             "type": "paragraph",
             "content": [
               {
-                "text": "The name is for the white paws first. He also rubs against "
+                "text": "He rubs against "
               },
               {
                 "text": "NDG's",
                 "href": "/wiki/travelers/never-die-guy"
               },
               {
-                "text": " boots at the wreckage, and NDG takes the greeting: “You like my boots? I like yours too.” "
+                "text": " boots at the wreckage, and NDG greets him: “Hi… you like my boots? I like yours too.” "
               },
               {
                 "text": "11–12",
@@ -12324,31 +12316,6 @@
           {
             "type": "heading",
             "level": 2,
-            "id": "premise",
-            "text": "Premise"
-          },
-          {
-            "type": "paragraph",
-            "content": [
-              {
-                "text": "After a year away on assignment, Never Die Guy returns to Jersey City with a sealed "
-              },
-              {
-                "text": "casket",
-                "href": "/wiki/items/retrieval-casket-and-key"
-              },
-              {
-                "text": " attached to his arm. Keith Man and Mr. Kevin interrupt their own plans to finish the retrieval."
-              },
-              {
-                "text": "a",
-                "note": "pagination"
-              }
-            ]
-          },
-          {
-            "type": "heading",
-            "level": 2,
             "id": "in-this-issue",
             "text": "In this issue"
           },
@@ -12363,7 +12330,14 @@
                 "href": "/wiki/places/secure-receiving"
               },
               {
-                "text": " is holding their payment until NDG reports in. "
+                "text": " is holding their payment until NDG reports in."
+              },
+              {
+                "text": "a",
+                "note": "pagination"
+              },
+              {
+                "text": " "
               },
               {
                 "text": "17–18",
@@ -12551,31 +12525,6 @@
           {
             "type": "heading",
             "level": 2,
-            "id": "premise",
-            "text": "Premise"
-          },
-          {
-            "type": "paragraph",
-            "content": [
-              {
-                "text": "Keith Man and Mr. Kevin arrive late for their Thursday fireworks show at the "
-              },
-              {
-                "text": "Dying Saucer",
-                "href": "/wiki/places/the-dying-saucer"
-              },
-              {
-                "text": ". A record audience is waiting for them."
-              },
-              {
-                "text": "a",
-                "note": "pagination"
-              }
-            ]
-          },
-          {
-            "type": "heading",
-            "level": 2,
             "id": "in-this-issue",
             "text": "In this issue"
           },
@@ -12583,7 +12532,14 @@
             "type": "paragraph",
             "content": [
               {
-                "text": "Keith is exhilarated by the turnout; Kevin prepares extra marks and encourages Keith to do the same. Their performance is dangerous choreography, carried out in the repurposed UFO arena at Point Pleasant. "
+                "text": "Keith is exhilarated by the turnout; Kevin prepares extra marks and encourages Keith to do the same. Their performance is dangerous choreography, carried out in the repurposed UFO arena at Point Pleasant."
+              },
+              {
+                "text": "a",
+                "note": "pagination"
+              },
+              {
+                "text": " "
               },
               {
                 "text": "1–2",
@@ -12758,31 +12714,6 @@
           {
             "type": "heading",
             "level": 2,
-            "id": "premise",
-            "text": "Premise"
-          },
-          {
-            "type": "paragraph",
-            "content": [
-              {
-                "text": "Never Die Guy searches the wreckage left by the "
-              },
-              {
-                "text": "Point Pleasant Disaster",
-                "href": "/wiki/events/point-pleasant-disaster"
-              },
-              {
-                "text": " for what remains of Keith and Kevin. "
-              },
-              {
-                "text": "a",
-                "note": "pagination"
-              }
-            ]
-          },
-          {
-            "type": "heading",
-            "level": 2,
             "id": "in-this-issue",
             "text": "In this issue"
           },
@@ -12797,7 +12728,14 @@
                 "href": "/wiki/reference/boots"
               },
               {
-                "text": " wanders nearby during the search. Back in the city, an advertisement for the Thursday fireworks still shows the two performers as NDG carries their badges. "
+                "text": " wanders nearby during the search. Back in the city, an advertisement for the Thursday fireworks still shows the two performers as NDG carries their badges."
+              },
+              {
+                "text": "a",
+                "note": "pagination"
+              },
+              {
+                "text": " "
               },
               {
                 "text": "9–10",
@@ -12972,24 +12910,6 @@
           {
             "type": "heading",
             "level": 2,
-            "id": "premise",
-            "text": "Premise"
-          },
-          {
-            "type": "paragraph",
-            "content": [
-              {
-                "text": "Stitch-Up Girl takes on Keith and Kevin's reconstruction, with Never Die Guy assisting. Both return alive, with losses that change how they use their abilities."
-              },
-              {
-                "text": "a",
-                "note": "pagination"
-              }
-            ]
-          },
-          {
-            "type": "heading",
-            "level": 2,
             "id": "in-this-issue",
             "text": "In this issue"
           },
@@ -13019,6 +12939,10 @@
               },
               {
                 "text": " cover access to reconstruction."
+              },
+              {
+                "text": "a",
+                "note": "pagination"
               }
             ]
           },
@@ -13199,24 +13123,6 @@
           {
             "type": "heading",
             "level": 2,
-            "id": "premise",
-            "text": "Premise"
-          },
-          {
-            "type": "paragraph",
-            "content": [
-              {
-                "text": "The four heroes take Stitch’s bill upstairs. The General remembers Never Die Guy but has lost track of how long he’s been away."
-              },
-              {
-                "text": "a",
-                "note": "pagination"
-              }
-            ]
-          },
-          {
-            "type": "heading",
-            "level": 2,
             "id": "in-this-issue",
             "text": "In this issue"
           },
@@ -13224,7 +13130,14 @@
             "type": "paragraph",
             "content": [
               {
-                "text": "Stitch shows the General the repair totals. He starts talking about his old tailor in Newark, then about writing to the families of soldiers who served under him. Keith and Kevin ask whether the bill includes Stitch’s labor. She tells them it’s on the third page. "
+                "text": "Stitch shows the General the repair totals. He starts talking about his old tailor in Newark, then about writing to the families of soldiers who served under him. Keith and Kevin ask whether the bill includes Stitch’s labor. She tells them it’s on the third page."
+              },
+              {
+                "text": "a",
+                "note": "pagination"
+              },
+              {
+                "text": " "
               },
               {
                 "text": "7–8",
@@ -13419,31 +13332,6 @@
           {
             "type": "heading",
             "level": 2,
-            "id": "premise",
-            "text": "Premise"
-          },
-          {
-            "type": "paragraph",
-            "content": [
-              {
-                "text": "Clausen presents a claim that HERO CORP recognizes. It gives her access to the Directors and the "
-              },
-              {
-                "text": "key recovered in NDG's casket",
-                "href": "/wiki/items/retrieval-casket-and-key"
-              },
-              {
-                "text": "."
-              },
-              {
-                "text": "a",
-                "note": "pagination"
-              }
-            ]
-          },
-          {
-            "type": "heading",
-            "level": 2,
             "id": "in-this-issue",
             "text": "In this issue"
           },
@@ -13451,7 +13339,14 @@
             "type": "paragraph",
             "content": [
               {
-                "text": "The Directors are discussing their dice game when Clausen arrives. She asks them to say aloud that they relinquish ownership of the key. A Director finally does. "
+                "text": "The Directors are discussing their dice game when Clausen arrives. She asks them to say aloud that they relinquish ownership of the key. A Director finally does."
+              },
+              {
+                "text": "a",
+                "note": "pagination"
+              },
+              {
+                "text": " "
               },
               {
                 "text": "7–8",
@@ -13670,31 +13565,6 @@
           {
             "type": "heading",
             "level": 2,
-            "id": "premise",
-            "text": "Premise"
-          },
-          {
-            "type": "paragraph",
-            "content": [
-              {
-                "text": "After leaving HERO CORP headquarters, Clausen carries the suitcase through Jersey City toward NDG's crater. The "
-              },
-              {
-                "text": "pursuit",
-                "href": "/wiki/events/hell-gate"
-              },
-              {
-                "text": " puts people along the waterfront in danger."
-              },
-              {
-                "text": "a",
-                "note": "pagination"
-              }
-            ]
-          },
-          {
-            "type": "heading",
-            "level": 2,
             "id": "in-this-issue",
             "text": "In this issue"
           },
@@ -13709,7 +13579,14 @@
                 "href": "/wiki/places/the-bridge"
               },
               {
-                "text": ". NDG joins the confrontation and calls attention to the people below. An escort breaks the bridge. As the span begins to collapse, NDG braces it while people escape below. "
+                "text": ". NDG joins the confrontation and calls attention to the people below. An escort breaks the bridge. As the span begins to collapse, NDG braces it while people escape below."
+              },
+              {
+                "text": "a",
+                "note": "pagination"
+              },
+              {
+                "text": " "
               },
               {
                 "text": "13–14",
@@ -13852,31 +13729,6 @@
           {
             "type": "heading",
             "level": 2,
-            "id": "premise",
-            "text": "Premise"
-          },
-          {
-            "type": "paragraph",
-            "content": [
-              {
-                "text": "Clausen and her escorts approach "
-              },
-              {
-                "text": "the crater",
-                "href": "/wiki/places/the-crater"
-              },
-              {
-                "text": ", where Stitch waits to intercept the suitcase."
-              },
-              {
-                "text": "a",
-                "note": "pagination"
-              }
-            ]
-          },
-          {
-            "type": "heading",
-            "level": 2,
             "id": "in-this-issue",
             "text": "In this issue"
           },
@@ -13888,7 +13740,14 @@
                 "href": "/wiki/travelers/stitch-up-girl"
               },
               {
-                "text": " counters Clausen with detachment, reattachment, and thread. Stitch then catches the suitcase in a prepared web and drives back the escorts. "
+                "text": " counters Clausen with detachment, reattachment, and thread. Stitch then catches the suitcase in a prepared web and drives back the escorts."
+              },
+              {
+                "text": "a",
+                "note": "pagination"
+              },
+              {
+                "text": " "
               },
               {
                 "text": "13–14",
@@ -14908,6 +14767,14 @@
           }
         ],
         "gallery": [
+          {
+            "id": "v1-080",
+            "cite": "37–38",
+            "caption": "Clausen walks through headquarters with the escorts.",
+            "status": "Finished ink, November 11, 2026.",
+            "section": "the-claim-and-the-escorts",
+            "side": "right"
+          },
           {
             "id": "v1-106",
             "cite": "25–26",

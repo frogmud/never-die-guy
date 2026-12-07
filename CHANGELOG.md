@@ -1,6 +1,6 @@
 # NEVER DIE GUY - Changelog
 
-## [1.0.1] - unreleased
+## [1.0.1] - 2026-12-06
 
 The first release of the site: the comic (Volume 1) at `/read`, the Diepedia
 wiki at `/wiki`, the brawler at `/play` with the dice table at `/play/table`,

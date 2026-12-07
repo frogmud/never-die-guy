@@ -403,16 +403,16 @@
       "fullHeight": 1577
     },
     "events:hell-gate": {
-      "image": "/assets/wiki/subjects/clausen-and-the-escorts-on-the-floor.webp",
-      "thumbnail": "/assets/wiki/subjects/clausen-and-the-escorts-on-the-floor-thumb.webp",
-      "caption": "Clausen walks through headquarters with the escorts.",
+      "image": "/assets/wiki/subjects/bad-door.webp",
+      "thumbnail": "/assets/wiki/subjects/bad-door-thumb.webp",
+      "caption": "The Hell Hole stands open at the crater.",
       "width": 1200,
-      "height": 655,
+      "height": 908,
       "thumbnailWidth": 512,
       "thumbnailHeight": 384,
-      "full": "/assets/wiki/subjects/clausen-and-the-escorts-on-the-floor-full.webp",
-      "fullWidth": 2468,
-      "fullHeight": 1347
+      "full": "/assets/wiki/subjects/bad-door-full.webp",
+      "fullWidth": 2483,
+      "fullHeight": 1879
     },
     "places:the-dying-saucer": {
       "image": "/assets/wiki/subjects/place-the-dying-saucer.webp",
@@ -625,18 +625,6 @@
       "full": "/assets/wiki/subjects/ndg-returns-full.webp",
       "fullWidth": 2355,
       "fullHeight": 1044
-    },
-    "travelers:keith-man:v1-037": {
-      "image": "/assets/wiki/subjects/keith-watches-kevin.webp",
-      "thumbnail": "/assets/wiki/subjects/keith-watches-kevin-thumb.webp",
-      "caption": "Keith watches Kevin lie still on the arena floor.",
-      "width": 1018,
-      "height": 1200,
-      "thumbnailWidth": 512,
-      "thumbnailHeight": 384,
-      "full": "/assets/wiki/subjects/keith-watches-kevin-full.webp",
-      "fullWidth": 2172,
-      "fullHeight": 2560
     },
     "travelers:mr-kevin:v1-037": {
       "image": "/assets/wiki/subjects/kevin-at-rest.webp",
@@ -1233,13 +1221,13 @@
       "image": "/assets/wiki/subjects/bad-door.webp",
       "thumbnail": "/assets/wiki/subjects/bad-door-thumb.webp",
       "caption": "The Hell Hole stands open at the crater.",
-      "width": 1161,
-      "height": 1200,
+      "width": 1200,
+      "height": 908,
       "thumbnailWidth": 512,
-      "thumbnailHeight": 383,
+      "thumbnailHeight": 384,
       "full": "/assets/wiki/subjects/bad-door-full.webp",
-      "fullWidth": 1833,
-      "fullHeight": 1894
+      "fullWidth": 2483,
+      "fullHeight": 1879
     },
     "issues:people-live-everywhere:v1-095": {
       "image": "/assets/wiki/subjects/ndg-holds-the-span.webp",
@@ -1585,6 +1573,18 @@
       "full": "/assets/wiki/subjects/control-room-feeds-full.webp",
       "fullWidth": 2376,
       "fullHeight": 1582
+    },
+    "events:hell-gate:v1-080": {
+      "image": "/assets/wiki/subjects/clausen-and-the-escorts-on-the-floor.webp",
+      "thumbnail": "/assets/wiki/subjects/clausen-and-the-escorts-on-the-floor-thumb.webp",
+      "caption": "Clausen walks through headquarters with the escorts.",
+      "width": 1200,
+      "height": 655,
+      "thumbnailWidth": 512,
+      "thumbnailHeight": 384,
+      "full": "/assets/wiki/subjects/clausen-and-the-escorts-on-the-floor-full.webp",
+      "fullWidth": 2468,
+      "fullHeight": 1347
     }
   }
 }

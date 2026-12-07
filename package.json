@@ -23,18 +23,7 @@
     "test:ios": "pnpm --filter @ndg/game-ios test",
     "test:computer": "node --test apps/game-computer/package.test.mjs",
     "test:brawler": "node --test apps/game-brawler/brawler.test.mjs",
-    "test": "pnpm test:dependencies && pnpm test:wiki && pnpm test:computer && pnpm test:brawler && pnpm test:web && pnpm test:engine && pnpm test:hero-corp && pnpm test:bones && pnpm test:ios",
-    "sim:eternal": "pnpm --filter @ndg/ai-engine sim:eternal",
-    "sim:canon:day": "pnpm --filter @ndg/ai-engine sim:canon:day",
-    "sim:canon:week": "pnpm --filter @ndg/ai-engine sim:canon:week",
-    "sim:canon:continue": "pnpm --filter @ndg/ai-engine sim:canon:continue",
-    "sim:canon:continue:month": "pnpm --filter @ndg/ai-engine sim:canon:continue:month",
-    "sim:canon:month": "pnpm --filter @ndg/ai-engine sim:canon:month",
-    "sim:extract": "pnpm --filter @ndg/ai-engine sim:extract",
-    "sim:chatter": "pnpm --filter @ndg/ai-engine sim:chatter",
-    "sim:year": "pnpm --filter @ndg/ai-engine sim:year",
-    "sim:year:run": "pnpm --filter @ndg/ai-engine sim:year:run",
-    "sim:year:extract": "pnpm --filter @ndg/ai-engine sim:year:extract"
+    "test": "pnpm test:dependencies && pnpm test:wiki && pnpm test:computer && pnpm test:brawler && pnpm test:web && pnpm test:engine && pnpm test:hero-corp && pnpm test:bones && pnpm test:ios"
   },
   "devDependencies": {
     "tsx": "^4.19.0",

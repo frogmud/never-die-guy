@@ -6,7 +6,7 @@
  * the game's presets. Mobile pairs switch at MUI's sm breakpoint, 600px.
  *
  * Body 1 is article prose only: use `type.body1` on a reading column, never on
- * an interface paragraph, which is `body1` in the theme (Body 2, 15/22).
+ * an interface paragraph, which is `body1` in the theme (Body 2, 16/24).
  */
 import { fonts, type as roles } from '@neverdieguy/tokens';
 
