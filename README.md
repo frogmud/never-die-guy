@@ -2,8 +2,6 @@
 
 A comic about people going to work. A free dice game for their breaks.
 
-[neverdieguy.com](https://neverdieguy.com/) is closed while the artwork is finished.
-
 ## The story
 
 Never Die Guy works for HERO CORP. So do Keith Man, Mr. Kevin and Stitch-Up Girl. They know each other. They know the job.
