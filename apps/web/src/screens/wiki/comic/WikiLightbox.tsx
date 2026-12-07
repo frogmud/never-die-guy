@@ -33,6 +33,7 @@ import { trackEvent } from '../../../analytics';
 import { useNavigate } from 'react-router-dom';
 import { FROM_ARTICLE, READER_WINDOW, readerWindowHref, readsInTab } from './citations';
 import { lightboxSubtitle, needsFullTier, wrapIndex } from './lightbox-step';
+import { HELD_STILL, usePictureState } from './picture-state';
 import './wiki-lightbox.css';
 
 export interface LightboxItem {
@@ -89,9 +90,15 @@ export function WikiLightbox({ items, index, onClose, onChange, title, stripLabe
   const item = open ? items[at] : undefined;
   const phone = useMediaQuery('(max-width: 800px)');
   const navigate = useNavigate();
-  const [loaded, setLoaded] = useState(false);
+  // The stage's picture, by its key. A step used to paint the next picture
+  // once as the last one stood (shown), then hide it under the skeleton in an
+  // effect, then fade it in when its load event came: three states for a
+  // picture the neighbours' preload had already fetched. Its state is now its
+  // own from the render that brings it, and a picture the browser holds is
+  // shown from its first paint (picture-state.ts).
+  const picture = usePictureState(item?.key ?? '');
+  const loaded = picture.shown;
   const [notice, setNotice] = useState('');
-  useEffect(() => setLoaded(false), [item?.key]);
   // The stage paints the 1200 px file the article already holds and, on a
   // dense screen, swaps in the full tier once it has arrived (a swap of a
   // cached file, so no flash); a 1x screen never fetches it. Nor does a
@@ -219,12 +226,13 @@ export function WikiLightbox({ items, index, onClose, onChange, title, stripLabe
             {!loaded && <Skeleton variant="rectangular" animation="wave" className="lightbox__skeleton" sx={{ bgcolor: 'rgba(255,255,255,0.08)' }} />}
             <img
               key={item.key}
+              ref={picture.attach}
               src={sharpSrc ?? item.image}
               alt={item.alt ?? item.caption}
               width={sharpSrc ? item.fullWidth : item.width}
               height={sharpSrc ? item.fullHeight : item.height}
-              onLoad={() => setLoaded(true)}
-              style={{ opacity: loaded ? 1 : 0 }}
+              onLoad={picture.onLoad}
+              style={{ opacity: loaded ? 1 : 0, ...(picture.state === 'held' ? HELD_STILL : null) }}
             />
             {items.length > 1 && (
               <>

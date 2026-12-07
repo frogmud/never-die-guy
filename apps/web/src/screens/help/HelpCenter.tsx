@@ -13,7 +13,7 @@ import { PAGE_TITLES, usePageTitle } from '../../data/page-titles';
 
 const sections = [
   { id: 'reading', title: 'Reading the comic' },
-  { id: 'game', title: 'Playing the game' },
+  { id: 'game', title: 'Playing the games' },
   { id: 'faq', title: 'Questions' },
   { id: 'contact', title: 'Contact' },
 ];
@@ -95,7 +95,7 @@ export function HelpCenter() {
   }, [hash]);
 
   return (
-    <HelpArticle title="Help" intro="Find your page in Volume 1, learn what a roll pays, or send a question.">
+    <HelpArticle title="Help" intro="Find your page in Volume 1, learn the brawler's buttons and what a roll pays, or send a question.">
       <Box component="nav" aria-label="On this page" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 1 }}>
         {sections.map((s) => (
           <Link key={s.id} component={RouterLink} to={`#${s.id}`} sx={{ ...type.body2, px: 1.5, py: 0.5, borderRadius: 999, border: `1px solid ${tokens.colors.border}`, textDecoration: 'none', '&:hover': { borderColor: tokens.colors.text.secondary } }}>{s.title}</Link>
@@ -104,7 +104,7 @@ export function HelpCenter() {
 
       <HelpSection id="reading" title="Reading the comic">
         <Typography component="p">
-          Pick an issue from the comic shelf. To bring up the reader toolbar, move your pointer to the top of the page or tap the top edge on a touch screen.
+          Volume 1 is eight issues. Pick one from the comic shelf and it opens on its own cover, with its pages numbered from 1. To bring up the reader toolbar, move your pointer to the top of the page or tap the top edge on a touch screen.
         </Typography>
         <Sub title="Turn pages or scroll">
           <Typography component="p">
@@ -116,14 +116,17 @@ export function HelpCenter() {
         </Sub>
         <Sub title="Find a page">
           <Typography component="p">
-            The filmstrip along the bottom shows the whole book in miniature. Drag across the thumbnails to preview the art and page numbers. Release to open that spread.
+            The filmstrip along the bottom shows one issue in miniature: the one you are reading. Drag across the thumbnails to preview the art and page numbers. Release to open that spread.
           </Typography>
           <Typography component="p">
-            In the toolbar, <strong>Contents</strong> has three tabs. <strong>Issues</strong> lists chapters by name, <strong>Pages</strong> shows a grid of artwork, and <strong>Saved</strong> holds the spreads you mark with the bookmark icon.
+            At an issue's last page, <strong>Next thread</strong> opens the next issue on its cover.
+          </Typography>
+          <Typography component="p">
+            In the toolbar, <strong>Contents</strong> has three tabs. <strong>Issues</strong> lists the eight by name, <strong>Pages</strong> shows the whole book as a grid of artwork, and <strong>Saved</strong> holds the spreads you mark with the bookmark icon.
           </Typography>
         </Sub>
         <Sub title="Reader shortcuts">
-          <Keys rows={[['← / →', 'Turn back or forward in page-turn mode'], ['Home / End', 'Jump to the first or last page in page-turn mode'], ['B', 'Add or remove a bookmark'], ['Space', 'Hide or show the filmstrip'], ['Escape', 'Show the filmstrip']]} />
+          <Keys rows={[['← / →', 'Turn back or forward in page-turn mode'], ['Home / End', 'Jump to the first or last page of the issue in page-turn mode'], ['B', 'Add or remove a bookmark'], ['Space', 'Hide or show the filmstrip'], ['Escape', 'Show the filmstrip']]} />
         </Sub>
         <Sub title="Share a spread">
           <Typography component="p">
@@ -133,11 +136,41 @@ export function HelpCenter() {
         <HelpLinks links={[{ title: 'Read Volume 1', to: '/read' }]} />
       </HelpSection>
 
-      <HelpSection id="game" title="Playing the game">
+      <HelpSection id="game" title="Playing the games">
         <Typography component="p">
-          At the dice table, play the house or pass the screen to a friend. Choose <strong>How to play</strong> on the start screen to open the Rules tab.
+          Play has two games. It opens on the brawler, and the dice table is one button away: <strong>Roll dice</strong>, on the brawler's first screen.
         </Typography>
-        <Sub title="At the dice table">
+        <Sub title="The brawler">
+          <Typography component="p">
+            A side brawler: one lead, one skyway, dice on legs. Change the lead with the arrows: Never Die Guy, Stitch-Up Girl, or Keith Man and Mr. Kevin. Choose <strong>Head out</strong> to start.
+          </Typography>
+          <Keys rows={[['Arrows / WASD', 'Move'], ['Z', 'Hit'], ['X', 'Jump'], ['C', 'Special'], ['V', 'Dash'], ['Enter', 'Pause or resume']]} />
+          <Typography component="p">
+            On a phone, a pad and four buttons sit under the screen. A controller works too.
+          </Typography>
+          <Typography component="p">
+            A run ends on a receipt: bills, knockouts, time and continues. The bills go in your wallet.
+          </Typography>
+        </Sub>
+        <Sub title="The brawler's panel">
+          <Typography component="p">
+            <strong>Controls</strong> lists every move, for the keys and for a controller. <strong>Options</strong> holds the game's three settings. On a phone, both are behind the button in the bar under the screen: <strong>Menu</strong>, or <strong>Pause</strong> during a fight.
+          </Typography>
+          <ul>
+            <li><strong>Speed</strong>: Normal, Turbo or Turbo 2. The same fight, sooner.</li>
+            <li><strong>Buttons</strong>: Type A, B or C. Each is a whole layout, and Controls shows the one you chose.</li>
+            <li><strong>Gore</strong>: on, a blow that lands throws paint, and the paint stays on the floor.</li>
+          </ul>
+          <Typography component="p">
+            Your browser keeps all three. None of them makes the fight easier or harder.
+          </Typography>
+        </Sub>
+        <Sub title="Getting to the dice table">
+          <Typography component="p">
+            Choose <strong>Roll dice</strong> on the brawler's first screen. At the table, play the house or pass the screen to a friend. Choose <strong>How to play</strong> on the start screen to open the Rules tab.
+          </Typography>
+        </Sub>
+        <Sub title="What a roll pays">
           <Typography component="p">
             Roll three dice. With a pair, read the die that stands alone: two 4s and a 6 score 6.
           </Typography>
@@ -170,7 +203,7 @@ export function HelpCenter() {
             The ads come from HERO CORP, the company in the comic. Choose <strong>Continue</strong> to leave a table ad. If the company makes you an offer after a loss, either answer lets you keep playing.
           </Typography>
         </Sub>
-        <HelpLinks links={[{ title: 'Play the dice table', to: TABLE_PATH }]} />
+        <HelpLinks links={[{ title: 'Play the brawler', to: '/play' }, { title: 'Play the dice table', to: TABLE_PATH }]} />
       </HelpSection>
 
       <HelpSection id="faq" title="Questions">

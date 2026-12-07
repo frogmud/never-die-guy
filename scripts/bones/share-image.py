@@ -5,17 +5,15 @@ Left, the site's own ground: the skull, BONES in the pixel face, the line under
 it and the address. Right, one of the creator's drawings on its own white, as
 the wiki serves it, cropped and never redrawn or recoloured.
 
-The faces are the licensed kit, which the repository does not carry as desktop
-files, so their folder is an argument:
+The faces are the company's own, the NDG suite, read from docs/typography as
+the apps' copies are (scripts/fonts/ndg-suite/app.py), so it takes no argument:
 
-    python3 scripts/bones/share-image.py --pixel <PPNeueBit-Bold.ttf> \
-        --sans <PPNeueMontreal-Regular.otf> --mono <PPNeueMontrealMono-Regular.ttf>
+    python3 scripts/bones/share-image.py
 
 Needs Pillow and rsvg-convert (for the skull). Re-run when the drawing, the
-line or the brand red changes; the colours are read from packages/tokens.
+line, a face or the brand red changes; the colours are read from packages/tokens.
 """
 
-import argparse
 import io
 import re
 import subprocess
@@ -28,6 +26,10 @@ OUT = REPO / 'apps/bones/public/share.png'
 ART = REPO / 'apps/web/public/assets/wiki/characters/never-die-guy-wide.webp'
 SKULL = REPO / 'apps/bones/public/logos/ndg-skull-dome.svg'
 TOKENS = REPO / 'packages/tokens/src/index.ts'
+TYPE = REPO / 'docs/typography'
+PIXEL = TYPE / 'ndg-pixel/NDGPixel-Bold.ttf'
+SANS = TYPE / 'ndg-sans/NDGSans-Regular.ttf'
+MONO = TYPE / 'ndg-mono/NDGMono-Regular.ttf'
 
 W, H = 1200, 630
 SPLIT = 560
@@ -43,11 +45,6 @@ def token(name: str) -> str:
 
 
 def main() -> None:
-    args = argparse.ArgumentParser()
-    for face in ('pixel', 'sans', 'mono'):
-        args.add_argument(f'--{face}', required=True, type=Path)
-    paths = args.parse_args()
-
     ground, red = token('default'), token('primary')
     image = Image.new('RGB', (W, H), ground)
     draw = ImageDraw.Draw(image)
@@ -65,20 +62,21 @@ def main() -> None:
     skull = Image.open(io.BytesIO(skull_png)).convert('RGBA')
     image.paste(skull, (PAD, PAD), skull)
 
-    # The name fills the column between the paddings, whatever the face's width.
+    # The name is the largest that fits the column between the paddings with every pixel of the
+    # face a whole number of the picture's: NDG Pixel is 24 to the em (docs/typography/ndg-pixel).
     column = SPLIT - 2 * PAD
     size = 240
-    while draw.textbbox((0, 0), 'BONES', font=ImageFont.truetype(str(paths.pixel), size))[2] > column:
-        size -= 2
-    pixel = ImageFont.truetype(str(paths.pixel), size)
+    while draw.textbbox((0, 0), 'BONES', font=ImageFont.truetype(str(PIXEL), size))[2] > column:
+        size -= 24
+    pixel = ImageFont.truetype(str(PIXEL), size)
     box = draw.textbbox((0, 0), 'BONES', font=pixel)
     draw.rectangle((PAD, 232, PAD + 72, 240), fill=red)
     draw.text((PAD - box[0], 264 - box[1]), 'BONES', font=pixel, fill='#ffffff')
     below = 264 + (box[3] - box[1])
-    sans = ImageFont.truetype(str(paths.sans), 30)
+    sans = ImageFont.truetype(str(SANS), 30)
     draw.text((PAD, below + 36), 'The NEVER DIE GUY', font=sans, fill=(255, 255, 255))
     draw.text((PAD, below + 74), 'design system', font=sans, fill=(179, 179, 179))
-    draw.text((PAD, H - PAD - 22), 'neverdie.design', font=ImageFont.truetype(str(paths.mono), 20), fill=(128, 128, 128))
+    draw.text((PAD, H - PAD - 22), 'neverdie.design', font=ImageFont.truetype(str(MONO), 20), fill=(128, 128, 128))
 
     image.save(OUT, optimize=True)
     print(f'{OUT.relative_to(REPO)}  {W}x{H}  {OUT.stat().st_size // 1024} KB')

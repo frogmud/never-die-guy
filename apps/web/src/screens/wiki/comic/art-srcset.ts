@@ -20,6 +20,8 @@ export function artSrcSet(image: string, width?: number, full?: string, fullWidt
 const PHONE_SLOT = 'calc(100vw - 40px)';
 /** The infobox lead: 240 px of the 280 px column on a desktop, the column on a phone. */
 export const INFOBOX_SIZES = `(max-width: 800px) ${PHONE_SLOT}, 240px`;
+/** The same lead when it is taller than it is wide: a phone shows it whole at the desktop's 240 px, not across the column. */
+export const INFOBOX_TALL_SIZES = '240px';
 /** A figure floated beside the prose: about 288 px, up to 400 on a phone. */
 export const PANEL_SIZES = `(max-width: 800px) min(${PHONE_SLOT}, 400px), 288px`;
 /** A cell of the gallery grid at the end of an article. */

@@ -345,7 +345,8 @@ test('the reader opens a spread from the folder beside the file', async () => {
     const stage = () => page.window.document.querySelector('.book-canvas img')?.getAttribute('src');
     await page.until(() => !!stage(), 'the page on the stage');
     assert.equal(stage(), beside);
-    await page.until(() => page.window.document.querySelectorAll('.book-filmstrip img').length > 100, 'the filmstrip');
+    // The filmstrip is the open chapter's (December 6, 2026): its cover, leaves and spreads.
+    await page.until(() => page.window.document.querySelectorAll('.book-filmstrip img').length > 10, 'the filmstrip');
     // Every picture is in the file or under ./comic: nothing from the root, a site or a wiki.
     const outside = page.asked.filter((src) => !src.startsWith('./comic/'));
     assert.deepEqual(outside, [], 'a picture was asked for from outside the folder');
@@ -378,9 +379,11 @@ test('the start screen offers the comic when the pages are beside the file and t
     assert.equal(window.document.querySelector('.comic-shelf h1')?.textContent, 'Volume 1');
     const issues = window.document.querySelectorAll('.comic-shelf__grid > li');
     assert.equal(issues.length, 8, 'the eight issues of Volume 1');
-    // No cover is drawn from the wiki: each issue shows the shelf's stand-in, its number and name.
-    assert.equal(window.document.querySelectorAll('.comic-shelf__fallback').length, 8);
-    assert.equal(window.document.querySelectorAll('.comic-shelf img').length, 0);
+    // No cover is drawn from the wiki: each issue shows its own cover page, from the folder beside the file.
+    assert.equal(window.document.querySelectorAll('.comic-shelf__fallback').length, 0);
+    const covers = [...window.document.querySelectorAll('.comic-shelf img')].map((img) => img.getAttribute('src') ?? '');
+    assert.equal(covers.length, 8);
+    assert.ok(covers.every((src) => /^\.\/comic\/thumbs\/matter-v1-c[1-8]-cover\.webp\?v=[0-9a-f]{8}$/.test(src)), covers.join(' '));
     assert.ok(!controls(window).some((label) => label.startsWith('More for')), 'an issue has a menu with nothing in it');
     assert.ok(hasControl(window, 'Back to the game'), 'the shelf has no way back to the game');
     assert.ok(!withComic.asked.some((src) => !src.startsWith('./comic/')), 'a picture from outside the folder');
@@ -402,16 +405,16 @@ test('the start screen offers the comic when the pages are beside the file and t
     alone.close();
   }
 
-  // The release channel has released no issue guide, so its shelf is empty, as the website's is: no question, no link.
-  const unshelved = open(await buildPage('release'), { comic: true });
+  // The release channel's shelf has the eight issues since the wiki's promotion of December 6, 2026, as the
+  // website's has: the committed download asks the folder its one question and offers the comic.
+  const released = open(await buildPage('release'), { comic: true });
   try {
-    await unshelved.until(() => hasControl(unshelved.window, 'New game'), 'the start screen');
-    await unshelved.settle();
-    assert.deepEqual(unshelved.asked, [], 'a build with an empty shelf asked the folder for a page');
-    assert.ok(!hasControl(unshelved.window, COMIC_LINK), 'the comic is offered with nothing on its shelf');
-    assert.deepEqual(unshelved.failures, []);
+    await released.until(() => hasControl(released.window, 'New game'), 'the start screen');
+    await released.until(() => hasControl(released.window, COMIC_LINK), `"${COMIC_LINK}" on the release channel`);
+    assert.equal(released.asked.length, 1, 'the start screen asks the folder for one picture');
+    assert.deepEqual(released.failures, []);
   } finally {
-    unshelved.close();
+    released.close();
   }
 });
 

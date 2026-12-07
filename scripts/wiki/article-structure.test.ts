@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { compileContent } from './content.mjs';
 import { articleStructure } from '../../apps/web/src/screens/wiki/comic/article-structure.ts';
-import { collectExternalLinks, collectReferences, collectSources } from '../../apps/web/src/screens/wiki/comic/citations.ts';
+import { chapterCoverId, collectExternalLinks, collectReferences, collectSources } from '../../apps/web/src/screens/wiki/comic/citations.ts';
 import type { Article } from '../../content/wiki/types';
 
 test('panels render once and navigation leaves no empty end-matter heading', () => {
@@ -89,12 +89,12 @@ test('references number each cited spread once in reading order and count its us
   assert.ok(sources.length >= 2, 'one source per cited issue');
   assert.ok(sources.every(s => s.kind === 'comic'));
   // Each issue is its own source, named as the guide names it, opening the
-  // reader at that issue's first spread rather than the front of the volume.
+  // reader at that chapter's own cover (since December 6, 2026 each chapter
+  // is a booklet that opens on its cover) rather than the front of the volume.
   const issues = [...new Set(refs.map(r => r.issue))].sort((a, b) => a! - b!);
   assert.deepEqual(sources.map(s => s.detail), issues.map(n => `NEVER DIE GUY, Volume 1, Issue ${n}, digital edition (2026)`));
   for (const [i, s] of sources.entries()) {
-    const opening = content.spreads.filter(x => x.issue === issues[i]).sort((a, b) => a.order - b.order)[0];
-    assert.equal(s.url, `/read?spread=${opening.id}`);
+    assert.equal(s.url, `/read?spread=${chapterCoverId(issues[i]!)}`);
     assert.equal(s.title, content.articles.find(a => a.category === 'issues' && a.issue === issues[i])!.name);
   }
   assert.ok(collectExternalLinks(clausen).some(s => s.kind === 'hero-corp' && s.url.startsWith('https://herocorpusa.com/')));

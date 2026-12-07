@@ -57,7 +57,10 @@
    without it, so the arrows never cover the art and the spread never widens
    under them. Hiding the filmstrip gives the art the bottom of the stage. */
 .book-reader .book-stage[data-mode="read"] { left: calc(var(--book-edge-left) + var(--book-turn-width) + 8px); right: calc(var(--book-edge-right) + var(--book-turn-width) + 8px); }
-.book-canvas { flex: 0 0 auto; margin: auto; overflow: hidden; box-shadow: 0 4px 24px #00000020; }
+.book-canvas { position: relative; flex: 0 0 auto; margin: auto; overflow: hidden; box-shadow: 0 4px 24px #00000020; }
+/* The page turned to waits behind the page showing until it can be painted
+   (reader-hold.ts): mounted, decoding, and out of sight. */
+.book-artwork[data-waiting] { position: absolute; inset: 0; visibility: hidden; }
 .book-scroll-spread { position: relative; margin: 0 auto 18px; overflow: hidden; box-shadow: 0 4px 24px #00000020; }
 .book-scroll-spread:last-of-type { margin-bottom: 0; }
 .book-scroll-tail { display: block; }
@@ -222,4 +225,12 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .book-reader *, .book-library *, .book-options * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
+
+/* A chapter's last page: the next chapter is a button of its own (December 6,
+   2026). It sits over the foot of the closing leaf, which is blank there, and
+   holds still like the rest of the chrome. */
+.book-next-chapter { position: absolute; z-index: 3; left: 0; right: 0; bottom: 100px; width: max-content; margin: 0 auto; display: flex; align-items: center; gap: 4px; min-height: 48px; padding: 0 12px 0 18px; border: 1px solid var(--book-line); border-radius: 12px; background: var(--book-paper); color: var(--book-text); font: inherit; font-size: 1rem; cursor: pointer; touch-action: manipulation; }
+@media (max-width: 768px) {
+  .book-next-chapter { bottom: calc(max(16px, var(--inset-bottom, env(safe-area-inset-bottom))) + 56px); min-height: 56px; }
 }

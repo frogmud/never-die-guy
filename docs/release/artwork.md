@@ -212,10 +212,17 @@ shifts.
 
 ## The Open Graph image and the favicon
 
-`apps/web/index.html` names one file for all three: `/logos/ndg-skull-dome.svg`
-as the tab icon (line 5), `og:image` (line 19) and `twitter:image` (line 27).
-There is no `favicon.ico`, no PNG icon, no `apple-touch-icon` and no web app
-manifest in `apps/web/public/`. See Missing.
+`apps/web/index.html` names two tab icons: `/favicon.ico` (16, 32 and 48
+pixels, the skull on `#0a0a0a`, cut by `scripts/install/icons.py`) for Safari
+before 26 and anything else that draws no SVG, and `/logos/ndg-skull-dome.svg`,
+which every other browser draws. The `apple-touch-icon` and the manifest's
+icons are the install's (`apps/web/src/install/`, the table above).
+
+`og:image` and `twitter:image` name `https://neverdieguy.com/social-card.png`,
+at its absolute address because a relative one shows no picture: 1200 x 630,
+the stacked wordmark on `#0a0a0a`, cut by `node scripts/install/social-card.mjs`
+(Playwright's Chromium). A replacement keeps 1200 x 630, PNG or JPEG, the name,
+and its words clear of the edges, which X and iMessage crop.
 
 ## Preview and wiki art, not the production game
 
@@ -240,16 +247,9 @@ manifest in `apps/web/public/`. See Missing.
 
 ## Missing, and whether it blocks the release
 
-- **A raster favicon** (`favicon.ico`, or a PNG `rel="icon"`): absent. Chrome,
-  Firefox and Edge draw the SVG; Safari before 26 (and iOS Safari before 26)
-  does not draw SVG tab icons and shows a blank one. Does not block.
-- **`apple-touch-icon`** (a 180 x 180 PNG): absent, so an iPhone's home-screen
-  bookmark gets a screenshot tile instead of the skull. Does not block.
-- **The social card image is an SVG at a relative URL.** Facebook, X, Discord,
-  Slack and iMessage do not render SVG, and Open Graph wants an absolute URL,
-  so a shared link shows no picture today; `summary_large_image` wants a PNG
-  or JPEG of 1200 x 630 or more. Does not block the release of the game;
-  worth doing before the launch posts.
+- **The SVG tab icon is a white skull on no ground**, so a light tab bar
+  shows it faintly or not at all. The raster favicon carries its own ground;
+  the SVG does not. Does not block.
 - **The bill faces are empty slots by design**: `BILL_FACES` has no face, and
   the skull is the face until HERO CORP prints someone. Does not block.
 - **Help's clip of the dice table exists**, in `public/assets/help/`. The

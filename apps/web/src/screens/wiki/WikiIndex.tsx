@@ -52,7 +52,7 @@ import { hostedArt } from '../../../../../content/wiki/hosted-art';
 import { buildReaderPages, isMatter } from './comic/reader-matter';
 import { SORT_OPTIONS, compareArticles, configOf, defaultSort, readSort, sortKeyOf, writeSort, type Sort } from './wiki-sort';
 import { Button, Chip, EmptyState, Select } from '@neverdieguy/ui';
-import { PAGE_TITLES, usePageTitle } from '../../data/page-titles';
+import { PAGE_TITLES, inDiepedia, usePageTitle } from '../../data/page-titles';
 
 const LAZY_LOAD_BATCH_SIZE = 15;
 
@@ -241,7 +241,7 @@ export function WikiIndex() {
   // articles the reader saved, with the comic pages they bookmarked under them.
   const onSaved = category === SAVED_SLUG;
   const activeTab = onSaved ? SAVED_SLUG : category && groups[category] ? browseCategory(category) : 'all';
-  usePageTitle(onSaved ? PAGE_TITLES.saved : activeTab === 'all' ? PAGE_TITLES.diepedia : groups[category!]);
+  usePageTitle(onSaved ? PAGE_TITLES.saved : activeTab === 'all' ? PAGE_TITLES.diepedia : inDiepedia(groups[category!]));
   const { saved } = useSavedArticles(KNOWN_ROUTES);
   const inActiveTab = useCallback((a: Article) => activeTab === 'all' || (onSaved ? saved.includes(a.route) : browseCategory(a.category) === activeTab), [activeTab, onSaved, saved]);
   const savedPages = useMemo(() => (onSaved ? readSavedPages() : []), [onSaved]);

@@ -45,6 +45,8 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import type { ComponentType } from 'react';
 import type { WikiContent } from '../../../content/wiki/types';
 import { browseGroups } from './screens/wiki/comic/groups.ts';
+import { MATTER } from './screens/wiki/comic/reader-matter.ts';
+import { HOLD_LIMIT_MS } from './screens/wiki/comic/reader-preload.ts';
 import { routePaths, srcDir } from './test/route-table.ts';
 import { buildApp } from './test/build-app.ts';
 import { DESKTOP, PHONE, installBrowser, stackOf, type Browser, type Viewport } from './test/dom.ts';
@@ -364,6 +366,205 @@ test('a scripted match on the table reaches the count, the ad and a second match
   }
 });
 
+/**
+ * The book is read a chapter at a time (December 6, 2026), so the only way on
+ * from a chapter's last page is the Next thread button. Each chapter is opened
+ * at its last page and left by it; on a phone the last page is two halves, and
+ * the button waits for the second.
+ */
+for (const viewport of [DESKTOP, PHONE]) test(`each chapter ends on Next thread, which opens the next chapter's cover (${viewport.name})`, async () => {
+  const { window, failures } = browser;
+  const doc = window.document;
+  const chapters = [...new Set(MATTER.map((m) => m.chapter!))].sort((a, b) => a - b);
+  assert.equal(chapters.length, 8);
+  const at = () => new URL(window.location.href).searchParams.get('spread');
+  const nextThread = () => doc.querySelector<HTMLButtonElement>('button.book-next-chapter');
+  const nextPage = () => doc.querySelector<HTMLButtonElement>('button.book-turn[aria-label="Next page"]');
+  for (const chapter of chapters) {
+    const last = MATTER.filter((m) => m.chapter === chapter).at(-1)!.id;
+    const page = await mount(`/read/window?spread=${last}`, viewport);
+    const where = `chapter ${chapter}, ${viewport.name}`;
+    try {
+      assert.equal(at(), last, where);
+      if (viewport.phone) {
+        assert.equal(nextThread() === null, true, `${where}: the button shows on the last page's first half`);
+        nextPage()!.click();
+        await page.settle();
+        assert.equal(at(), last, `${where}: the second half is the same page`);
+      }
+      assert.equal(nextPage()?.disabled, true, `${where}: Next page turns past the chapter's end`);
+      if (chapter === chapters.at(-1)) {
+        assert.equal(nextThread() === null, true, `${where}: the last chapter offers another`);
+        continue;
+      }
+      const button = nextThread();
+      assert.ok(button !== null, `${where}: no Next thread on the last page`);
+      assert.match(accessibleName(button).name, /^Next thread, \S/, `${where}: the button names the chapter it opens`);
+      button.click();
+      await page.settle();
+      assert.equal(at(), `v1-c${chapter + 1}-cover`, `${where}: where Next thread lands`);
+      assert.equal(nextThread() === null, true, `${where}: the button is still there on the next cover`);
+      assert.equal(nextPage()?.disabled, false, `${where}: the next chapter does not turn`);
+      assert.equal(failures.length, 0, `${where} threw:\n${failures.join('\n')}`);
+    } finally {
+      await page.unmount();
+    }
+  }
+});
+
+/**
+ * The same button with "Scroll single pages" on (the creator saw it in the
+ * reader's window, December 6, 2026: Next thread went back to the start of
+ * the chapter he had just finished). Scrolling keeps where every row sits,
+ * measured once; Next thread puts the next chapter's rows in the stage and
+ * scrolls them to the top, and that scroll, read against the last chapter's
+ * rows, said the first page of the last chapter was showing.
+ *
+ * jsdom lays nothing out and scrolls nothing, so this test gives the stage a
+ * size and stacks its rows one stage tall, and plays the frame a browser
+ * plays after the click: the scroll event, then the animation frames, before
+ * the router's own update lands (it is a transition, and comes after).
+ */
+function layOutReader(viewport: Viewport): { frame(): void; restore(): void } {
+  const { window } = browser;
+  const proto = window.Element.prototype;
+  const kept = (['clientWidth', 'clientHeight'] as const).map((key) => [key, Object.getOwnPropertyDescriptor(proto, key)!] as const);
+  const rect = proto.getBoundingClientRect;
+  const raf = window.requestAnimationFrame;
+  const caf = window.cancelAnimationFrame;
+  const isStage = (el: Element) => el.classList.contains('book-stage');
+  Object.defineProperty(proto, 'clientWidth', { configurable: true, get(this: Element) { return isStage(this) ? viewport.width : 0; } });
+  Object.defineProperty(proto, 'clientHeight', { configurable: true, get(this: Element) { return isStage(this) ? viewport.height : 0; } });
+  proto.getBoundingClientRect = function (this: Element) {
+    const stage = this.closest('.book-stage');
+    if (!stage || !this.matches('[data-spread]')) return rect.call(this);
+    const top = [...stage.querySelectorAll('[data-spread]')].indexOf(this) * viewport.height - stage.scrollTop;
+    return { x: 0, y: top, top, bottom: top + viewport.height, left: 0, right: viewport.width, width: viewport.width, height: viewport.height, toJSON() {} } as DOMRect;
+  };
+  // Frames run when the test says, in the order they were asked for.
+  let next = 1;
+  const queue = new Map<number, FrameRequestCallback>();
+  window.requestAnimationFrame = (callback) => { queue.set(next, callback); return next++; };
+  window.cancelAnimationFrame = (id) => { queue.delete(id); };
+  return {
+    frame() { for (const [id, callback] of [...queue]) { if (queue.delete(id)) callback(performance.now()); } },
+    restore() {
+      for (const [key, descriptor] of kept) Object.defineProperty(proto, key, descriptor);
+      proto.getBoundingClientRect = rect;
+      window.requestAnimationFrame = raf;
+      window.cancelAnimationFrame = caf;
+    },
+  };
+}
+
+for (const route of ['/read/window', '/read']) for (const viewport of [DESKTOP, PHONE]) test(`Next thread with Scroll single pages on opens the next chapter's cover and stays there (${route}, ${viewport.name})`, async () => {
+  const { window, failures } = browser;
+  const doc = window.document;
+  const at = () => new URL(window.location.href).searchParams.get('spread');
+  const layout = layOutReader(viewport);
+  const last = MATTER.filter((m) => m.chapter === 1).at(-1)!.id;
+  const page = await mount(`${route}?spread=${last}`, viewport, { 'ndg-reader-preferences-v1': JSON.stringify({ mode: 'scroll' }) });
+  const where = `${route}, ${viewport.name}`;
+  try {
+    const stage = doc.querySelector<HTMLElement>('.book-stage')!;
+    assert.equal(stage.dataset.mode, 'scroll', `${where}: the reader did not open scrolling`);
+    const rows = () => [...stage.querySelectorAll<HTMLElement>('[data-spread]')].map((row) => row.dataset.spread!);
+    const scrollTo = async (top: number) => {
+      stage.scrollTop = top;
+      stage.dispatchEvent(new window.Event('scroll'));
+      layout.frame();
+      await page.settle();
+    };
+    // The reader scrolls: first the place follows, then the rows are measured and kept.
+    layout.frame();
+    await scrollTo(rows().lastIndexOf(last) * viewport.height - 2);
+    await scrollTo(rows().lastIndexOf(last) * viewport.height);
+    assert.equal(at(), last, `${where}: the place after scrolling to the chapter's last page`);
+    const button = doc.querySelector<HTMLButtonElement>('button.book-next-chapter');
+    assert.ok(button !== null, `${where}: no Next thread on the last page`);
+    // One frame of a browser: the click, the scroll its jump made, the animation frames.
+    // React renders the click's own update in a microtask; the router's waits for a task, as in a browser.
+    button.click();
+    for (let turn = 0; turn < 100 && rows()[0] !== 'v1-c2-cover'; turn++) await null;
+    assert.equal(rows()[0], 'v1-c2-cover', `${where}: the next chapter's rows are not in the stage`);
+    stage.dispatchEvent(new window.Event('scroll'));
+    layout.frame();
+    await page.settle();
+    layout.frame();
+    await page.settle();
+    assert.equal(at(), 'v1-c2-cover', `${where}: where Next thread lands`);
+    assert.equal(stage.scrollTop, 0, `${where}: the next chapter opens at its top`);
+    // And the place still follows the scroll in the new chapter.
+    await scrollTo(viewport.height);
+    assert.equal(at(), rows()[1], `${where}: the place after scrolling one page down the next chapter`);
+    assert.equal(failures.length, 0, `${where} threw:\n${failures.join('\n')}`);
+  } finally {
+    await page.unmount();
+    layout.restore();
+  }
+});
+
+/**
+ * One portrait on every screen (the creator's preflight of December 6, 2026).
+ * A traveler's gallery showed the same picture twice: the portrait's strip
+ * thumbnail was the square headshot, and the headshot's own item stood beside
+ * it with the same file. A phone swapped the infobox portrait for a 16:9 crop
+ * of the drawing. Now the infobox draws the portrait file at every width with
+ * no alternate source, the strip never repeats a file, the headshot is no
+ * picture of the gallery, and an old ?art=headshot link opens the portrait.
+ * The headshot stays where it is a face: the Characters cards.
+ */
+const travelers = () => (readJson('content/wiki/staging/published.json') as { content: WikiContent }).content.articles.filter((a) => a.category === 'travelers').map((a) => a.id);
+
+for (const viewport of [DESKTOP, PHONE]) test(`a traveler's infobox is the portrait, whole, and the gallery shows no picture twice (${viewport.name})`, async () => {
+  const { window, failures } = browser;
+  const doc = window.document;
+  const file = (img: Element | null) => (img?.getAttribute('src') ?? '').replace(/\?.*$/, '');
+  const ids = travelers();
+  assert.equal(ids.length, 6);
+  for (const id of ids) {
+    const where = `${id}, ${viewport.name}`;
+    const page = await mount(`/wiki/travelers/${id}`, viewport);
+    try {
+      const media = doc.querySelector('.infobox__media');
+      assert.equal(file(media?.querySelector('img') ?? null), `/assets/wiki/characters/${id}-portrait.webp`, `${where}: the infobox picture`);
+      assert.equal(media?.querySelectorAll('source').length, 0, `${where}: the infobox offers a second file to some screens`);
+      assert.equal(media?.hasAttribute('data-tall'), true, `${where}: the portrait does not say it is taller than wide, so a phone would crop it to the 4:3 box`);
+      doc.querySelector<HTMLButtonElement>('.infobox__media .artwork-open')!.click();
+      await page.settle();
+      assert.equal(file(doc.querySelector('.lightbox__stage img')), `/assets/wiki/characters/${id}-portrait.webp`, `${where}: the picture the infobox opens`);
+      const strip = [...doc.querySelectorAll('.lightbox__thumb img')].map(file);
+      assert.ok(strip.length > 1, `${where}: the gallery has no strip`);
+      assert.equal(strip[0], `/assets/wiki/characters/${id}-portrait.webp`, `${where}: the portrait's thumbnail is another picture`);
+      assert.deepEqual(strip.filter((src, at) => strip.indexOf(src) !== at), [], `${where}: the strip shows a picture twice`);
+      assert.deepEqual(strip.filter((src) => /-(headshot|wide)\.webp$/.test(src)), [], `${where}: the headshot or the wide crop is in the gallery`);
+      assert.equal(failures.length, 0, `${where} threw:\n${failures.join('\n')}`);
+    } finally {
+      await page.unmount();
+    }
+  }
+});
+
+test('a shared ?art=headshot link opens the portrait, and the headshot is still the face on a card', async () => {
+  const { window, failures } = browser;
+  const doc = window.document;
+  const page = await mount('/wiki/travelers/keith-man?art=headshot', DESKTOP);
+  try {
+    assert.equal((doc.querySelector('.lightbox__stage img')?.getAttribute('src') ?? '').replace(/\?.*$/, ''), '/assets/wiki/characters/keith-man-portrait.webp');
+    assert.equal(new URL(window.location.href).searchParams.get('art'), 'portrait', 'the address still names a picture the gallery does not have');
+    assert.equal(failures.length, 0, failures.join('\n'));
+  } finally {
+    await page.unmount();
+  }
+  const index = await mount('/wiki/travelers', DESKTOP);
+  try {
+    const faces = [...doc.querySelectorAll('img')].map((img) => img.getAttribute('src') ?? '').filter((src) => /-headshot\.webp/.test(src));
+    assert.equal(faces.length >= 6, true, `the Characters cards draw ${faces.length} headshots`);
+  } finally {
+    await index.unmount();
+  }
+});
+
 test('finding A4: the shelf\'s list rows name the issue each Read button opens', { todo: 'A4 in the second review: in list view every row\'s text button is named Read, eight alike' }, async () => {
   const { window } = browser;
   const page = await mount('/read', DESKTOP);
@@ -377,6 +578,170 @@ test('finding A4: the shelf\'s list rows name the issue each Read button opens',
     assert.ok(reads.length >= 2, `the list view shows ${reads.length} Read buttons`);
     assert.equal(new Set(reads).size, reads.length, `the Read buttons are named ${[...new Set(reads)].join(', ')}`);
   } finally {
+    await page.unmount();
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Flashing between pictures (the preflight before launch, December 6, 2026)
+// ---------------------------------------------------------------------------
+
+/**
+ * `decode()` under the test's hand: each call waits until the test settles
+ * it, as a 2560 px page waits on a slow processor. The test browser's own
+ * answers at once.
+ */
+function holdDecodes() {
+  const proto = browser.window.HTMLImageElement.prototype;
+  const own = proto.decode;
+  const asked: { img: HTMLImageElement; resolve(): void; reject(error: Error): void }[] = [];
+  proto.decode = function (this: HTMLImageElement) {
+    return new Promise<void>((resolve, reject) => { asked.push({ img: this, resolve, reject }); });
+  };
+  return { asked, restore() { proto.decode = own; } };
+}
+
+/** Waits for `seen` to hold, a few milliseconds at a time: far inside the hold's own limit. */
+async function until(seen: () => boolean, what: string) {
+  for (let i = 0; i < 200 && !seen(); i++) await sleep(5);
+  assert.ok(seen(), what);
+}
+
+for (const viewport of [DESKTOP, PHONE]) test(`a turn keeps the page showing until the next can be painted (${viewport.name})`, async () => {
+  const { window, failures } = browser;
+  const doc = window.document;
+  const decodes = holdDecodes();
+  const page = await mount('/read/window?spread=v1-002', viewport);
+  try {
+    const at = () => new URL(window.location.href).searchParams.get('spread')!;
+    const pictures = () => [...doc.querySelectorAll<HTMLElement>('.book-canvas > .book-artwork')];
+    const fileOf = (art: HTMLElement) => art.querySelector('img')?.getAttribute('src')?.split('?')[0].split('/').pop() ?? '';
+    const showing = () => pictures().filter((art) => !art.hasAttribute('data-waiting'));
+    const behind = () => pictures().filter((art) => art.hasAttribute('data-waiting'));
+    const turn = (label: 'Next page' | 'Previous page') => doc.querySelector<HTMLButtonElement>(`button.book-turn[aria-label="${label}"]`)!.click();
+    /** Turns until the address names another spread: twice on an upright phone, whose first turn is the spread's other half. */
+    const nextSpread = async () => {
+      const from = at();
+      for (let i = 0; i < 2 && at() === from; i++) {
+        turn('Next page');
+        for (let spin = 0; spin < 20 && at() === from; spin++) await sleep(5);
+      }
+      assert.notEqual(at(), from, `${viewport.name}: two turns did not leave ${from}`);
+      return at();
+    };
+    const first = at();
+    assert.deepEqual(showing().map(fileOf), [`reader-${first}.webp`]);
+    assert.equal(behind().length, 0, 'on arrival nothing waits behind the page');
+
+    if (viewport.phone) {
+      // One half of a spread is the same picture as the other: nothing to decode, nothing held.
+      const side = showing()[0].dataset.side;
+      turn('Next page');
+      await until(() => showing()[0].dataset.side !== side, 'the half-page turn did not show the other half');
+      assert.equal(at(), first);
+      assert.equal(pictures().length, 1, 'a half-page turn mounted a second picture');
+      assert.equal(decodes.asked.length, 0, 'a half-page turn asked for a decode');
+    }
+
+    // A turn: the address and the page line move at once, and the picture stays until the next has decoded.
+    const second = await nextSpread();
+    await until(() => behind().length === 1, 'the page turned to is not waiting behind the page showing');
+    assert.deepEqual(showing().map(fileOf), [`reader-${first}.webp`], 'the outgoing page left before the incoming one decoded');
+    assert.ok(showing()[0].querySelector('.book-artwork__placeholder') === null, 'the page showing wears a loading card');
+    assert.deepEqual(behind().map(fileOf), [`reader-${second}.webp`]);
+    assert.equal(decodes.asked.length, 1, 'one page is decoded ahead: the one turned to');
+    const decoded = decodes.asked[0].img;
+    decodes.asked.shift()!.resolve();
+    await until(() => behind().length === 0, 'the decoded page did not take the stage');
+    assert.deepEqual(showing().map(fileOf), [`reader-${second}.webp`]);
+    assert.ok(showing()[0].querySelector('img') === decoded, 'the element shown is not the element that decoded');
+
+    // A second turn while the first is still decoding: that page finishes and shows, then the latest.
+    const third = await nextSpread();
+    await until(() => behind().length === 1 && decodes.asked.length === 1, 'the third page is not decoding');
+    const fourth = await nextSpread();
+    await sleep(20);
+    assert.deepEqual(behind().map(fileOf), [`reader-${third}.webp`], 'a turn made meanwhile started the decode over');
+    assert.deepEqual(showing().map(fileOf), [`reader-${second}.webp`]);
+    decodes.asked.shift()!.resolve();
+    await until(() => showing().map(fileOf)[0] === `reader-${third}.webp`, 'the page that decoded did not show');
+    await until(() => behind().map(fileOf)[0] === `reader-${fourth}.webp` && decodes.asked.length === 1, 'the page the address names is not decoding next');
+    decodes.asked.shift()!.resolve();
+    await until(() => behind().length === 0, 'the last page did not take the stage');
+    assert.deepEqual(showing().map(fileOf), [`reader-${fourth}.webp`]);
+    assert.equal(at(), fourth);
+
+    // Back to the page showing while another decodes: there is nothing to wait for.
+    await nextSpread();
+    await until(() => behind().length === 1, 'the fifth page is not waiting');
+    const side = showing()[0].dataset.side;
+    turn('Previous page');
+    await until(() => at() === fourth, 'Previous page did not come back');
+    await until(() => behind().length === 0, 'a page still waits behind the one the reader came back to');
+    assert.deepEqual(showing().map(fileOf), [`reader-${fourth}.webp`]);
+    if (viewport.phone) assert.equal(showing()[0].dataset.side, side, 'coming back changed the half showing');
+    decodes.asked.length = 0;
+
+    // A page that cannot be decoded gives way at once: the page turned to shows as it is.
+    const fifth = await nextSpread();
+    await until(() => decodes.asked.length === 1, 'the fifth page is not decoding');
+    decodes.asked.shift()!.reject(new Error('EncodingError'));
+    await until(() => behind().length === 0 && showing().map(fileOf)[0] === `reader-${fifth}.webp`, 'a failed decode left the old page up');
+    assert.equal(failures.length, 0, `${viewport.name} threw:\n${failures.join('\n')}`);
+  } finally {
+    decodes.restore();
+    await page.unmount();
+  }
+});
+
+test('a page that never decodes is not held past the limit', async () => {
+  const { window, failures } = browser;
+  const doc = window.document;
+  const decodes = holdDecodes();
+  const page = await mount('/read/window?spread=v1-002', DESKTOP);
+  try {
+    const showing = () => [...doc.querySelectorAll<HTMLElement>('.book-canvas > .book-artwork:not([data-waiting]) img')].map((img) => img.getAttribute('src')?.split('?')[0].split('/').pop());
+    doc.querySelector<HTMLButtonElement>('button.book-turn[aria-label="Next page"]')!.click();
+    await until(() => doc.querySelector('.book-canvas > .book-artwork[data-waiting]') !== null, 'the page turned to is not waiting');
+    const to = new URL(window.location.href).searchParams.get('spread');
+    assert.deepEqual(showing(), ['reader-v1-002.webp']);
+    await sleep(HOLD_LIMIT_MS + 150);
+    assert.deepEqual(showing(), [`reader-${to}.webp`], `the old page is still up ${HOLD_LIMIT_MS} ms after the turn`);
+    assert.ok(doc.querySelector('.book-canvas > .book-artwork[data-waiting]') === null, 'a page still waits behind the stage');
+    assert.equal(failures.length, 0, failures.join('\n'));
+  } finally {
+    decodes.restore();
+    await page.unmount();
+  }
+});
+
+test('a step of the lightbox to a picture the browser holds shows it at once: no skeleton, no fade', async () => {
+  const { window, failures } = browser;
+  const doc = window.document;
+  // The browser holds every picture: an element is complete the moment it has a source, as one the article or the neighbours' preload already fetched is.
+  const proto = window.HTMLImageElement.prototype;
+  const owns = (['complete', 'naturalWidth'] as const).map((key) => [key, Object.getOwnPropertyDescriptor(proto, key)!] as const);
+  for (const [key, own] of owns) Object.defineProperty(proto, key, { ...own, get(this: HTMLImageElement) { return this.getAttribute('src') ? (key === 'complete' ? true : 1200) : own.get!.call(this); } });
+  const page = await mount('/wiki/travelers/keith-man', DESKTOP);
+  try {
+    doc.querySelector<HTMLButtonElement>('.infobox__media .artwork-open')!.click();
+    await until(() => doc.querySelector('.lightbox__stage > img') !== null, 'the lightbox did not open');
+    const stage = () => doc.querySelector<HTMLImageElement>('.lightbox__stage > img')!;
+    const looks = () => ({ skeleton: doc.querySelector('.lightbox__stage .MuiSkeleton-root') !== null, opacity: stage().style.opacity, transition: stage().style.transition });
+    assert.deepEqual(looks(), { skeleton: false, opacity: '1', transition: 'none' }, 'the picture the article already showed opened under a skeleton or a fade');
+    const count = doc.querySelectorAll('.lightbox__thumb').length;
+    assert.ok(count >= 3, `the article's gallery has ${count} pictures`);
+    for (let i = 0; i < count; i++) {
+      const from = stage().getAttribute('src');
+      doc.querySelector<HTMLButtonElement>('.lightbox__nav--next')!.click();
+      // Looked at in the same turn of the loop that renders the step: no timer has run, so no load event has spoken.
+      for (let spin = 0; spin < 50 && stage().getAttribute('src') === from; spin++) await Promise.resolve();
+      assert.notEqual(stage().getAttribute('src'), from, `step ${i + 1} did not change the picture`);
+      assert.deepEqual(looks(), { skeleton: false, opacity: '1', transition: 'none' }, `step ${i + 1}: ${stage().getAttribute('src')}`);
+    }
+    assert.equal(failures.length, 0, failures.join('\n'));
+  } finally {
+    for (const [key, own] of owns) Object.defineProperty(proto, key, own);
     await page.unmount();
   }
 });

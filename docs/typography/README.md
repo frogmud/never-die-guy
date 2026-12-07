@@ -10,9 +10,9 @@ the purchase archive is in the private workspace (`../fonts/`). **Do not bring a
   `docs/handoff/2026-11-21-ndg-type-suite.md` for the state.
 - **The fonts:** `ndg-sans/` (eight cuts), `ndg-mono/` (two), `ndg-pixel/` (one) and `ndg-comic/`
   (six: Comic and Comic Compact, 0.103 from the creator's final pack, with the drawn 0.100 build in
-  `ndg-comic/drawn/`). Each holds the TTFs to install and the WOFF2s the apps load. The `proofs/`
-  folders are pictures from the rounds, some beside the licensed faces; they stay out of the public
-  export.
+  `ndg-comic/drawn/`). Each holds the TTFs to install and the WOFF2s the apps load. The
+  `proofs/` folders, pictures from the rounds, were removed on December 5, 2026: some set a face
+  beside the licensed one, and all were shot from specimen pages that loaded the kit.
 - **The drawings and builds:** `scripts/fonts/ndg-pixel/` and `scripts/fonts/ndg-suite/`
   (`build.py sans|comic|mono [--check]`).
 - **Into the apps:** `python3 scripts/fonts/ndg-suite/app.py [--check]` copies each app's cuts into

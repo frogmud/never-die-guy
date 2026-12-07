@@ -3,10 +3,11 @@
 The launch runs in two stages, by the creator's word of December 5, 2026. One
 script does the parts a script can do and prints the rest.
 
-- **`ds`, the design system.** The code in a public repository and the two
-  packages on npm. neverdie.design and the BONES file on Figma Community went
-  out ahead of it on December 5, 2026, so until this stage runs the open site's
-  install line and its npm and Source links lead nowhere.
+- **`ds`, the design system. Done on December 6, 2026.** The code is in a
+  public repository, cut from `main` at `7e4f1c65`, and the two packages are on
+  npm with provenance, at 1.0.0 and, later that day, at 1.0.1 through npm's
+  trusted publishing. neverdie.design and the BONES file on Figma
+  Community went out the day before.
 - **`site`, neverdieguy.com.** The comic, the wiki, the game and the download,
   with the tag and the release. It waits for the final pages of the book and
   the wiki's promotion.
@@ -43,9 +44,8 @@ in through `gh`, as this repository is.
   `repository.url` pointing at the public repo and no
   `publishConfig.dependencies`.
 - The public repository created private (`gh repo create frogmud/never-die-guy
-  --private`), with an `NPM_TOKEN` secret from a granular npm publish token for
-  the `neverdieguy` org. The token must be able to publish with no one-time
-  code, since a workflow uses it.
+  --private`). 1.0.0 went out on a token it held as a secret; nothing reads one
+  since 1.0.1 ("Publishing the packages", below).
 - neverdieguy.com locked (`VITE_VACATION=1`), which is its state before launch.
 - A CI run for `main`'s HEAD: `gh workflow run ci.yml --ref main`. CI runs on a
   pull request and not again on the merge.
@@ -67,7 +67,8 @@ in through `gh`, as this repository is.
   verifies).
 - The download cut again with the comic beside it, each zip run through
   `apps/game-computer/offline-launch-check.mjs`, and `releases.json` committed.
-- `docs/release/notes-1.0.0.md` read by the creator: the release is made from it.
+- `docs/release/notes-1.0.1.md` read by the creator: the release is made from it.
+- `apps/web/package.json` at 1.0.1, so the download is cut under that name.
 - `--go ds` done: `--check site` stops unless the public repository is public
   and both packages are on npm.
 
@@ -75,7 +76,7 @@ in through `gh`, as this repository is.
 
 1. Brings the public repository up to `main` as one commit on top of its
    history (`export-public.mjs --push --on-top`).
-2. Tags `v1.0.0` here and there and creates a GitHub release on both. The public
+2. Tags `v1.0.1` here and there and creates a GitHub release on both. The public
    release fires `publish.yml`, which finds both packages on npm already and
    publishes nothing.
 3. Removes `VITE_VACATION` from the game's production project, redeploys it from
@@ -83,6 +84,26 @@ in through `gh`, as this repository is.
    card and that the game bundle carries the wiki routes.
 4. Prints the manual steps: the deployed-build checklist, the trademark
    evidence, posts.
+
+## Publishing the packages
+
+`publish.yml` in the public repository signs in to npm as itself, with no token:
+each package on npmjs.com names `frogmud/never-die-guy` and `publish.yml` as its
+trusted publisher.
+
+```bash
+gh workflow run publish.yml --repo frogmud/never-die-guy --ref main -f dry_run=true    # signs in, publishes nothing
+gh workflow run publish.yml --repo frogmud/never-die-guy --ref main -f dry_run=false   # the real thing
+```
+
+The dry run makes the same exchange with npm as a real publish and fails when npm
+turns it down, so run it first. Three things npm does not say until it fails:
+
+- The settings are matched letter for letter, and npm checks them only at a publish.
+- A publisher set up since September 3, 2026 may only stage a release until
+  **npm publish** is ticked under its allowed actions, and the dry run does not
+  show that.
+- A new publisher lapses if nothing is published through it within two days.
 
 ## What `--rehearse` does
 
@@ -110,8 +131,8 @@ same scan. `pnpm test:release` keeps the tree exportable.
 
 Published on December 5, 2026 under the organization's profile (`@kevstudio`):
 the BONES file, whose address is `FIGMA_LIBRARY` in
-`apps/bones/src/site/content.ts`, and the written guide, Using BONES, in
-`FIGMA_GUIDE`. Publishing a file to Community from an organization needs three
+`apps/bones/src/site/content.ts`, and the written guide, Using BONES, which
+the site links to at its own page, `/using-bones`. Publishing a file to Community from an organization needs three
 things the dialog does not name: the organization's profile handle (Admin,
 Settings, Community profile), the file in a team of the organization, and that
 team's visibility set to Visible, not Hidden.

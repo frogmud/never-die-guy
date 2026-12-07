@@ -61,7 +61,7 @@ export const PATTERN_DETAILS: Record<string, PatternDetail> = {
   chrome: {
     lead: "The frame around every screen of the app: a navigation rail on a desktop, a top bar and a drawer on a phone, and the footer. The phone has no footer, so its drawer is the one place there for Help, Privacy and Search.",
     pictures: [
-      { src: '/figma/nav-rail.png', width: 160, height: 982, alt: 'The navigation rail: the wordmark, then Comic, Play and Wiki with Play selected, and Search, About, Settings and Help at the foot.', caption: 'Nav Rail, expanded.' },
+      { src: '/figma/nav-rail.png', width: 140, height: 982, alt: 'The navigation rail: the wordmark, then Comic, Play and Wiki with Play selected, and Search, About, Settings and Help at the foot.', caption: 'Nav Rail, expanded.' },
       { src: '/figma/drawer-mobile.png', width: 280, height: 860, alt: "The phone's drawer: the skull, a search pill, Comic, Play and Wiki with Wiki selected, then About, Settings and Help, then the footer's links and the version.", caption: 'Drawer / Mobile.' },
       { src: '/figma/top-bar-mobile.png', width: 400, height: 73, alt: "The phone's top bar: a menu button on the left and the skull in the center.", caption: 'Top Bar Mobile.' },
       { src: '/figma/footer.png', width: 1000, height: 54, alt: 'The desktop footer: the copyright line, the Terms, Privacy, Help and Sitemap links, and the version.', caption: 'Footer.' },
@@ -131,13 +131,13 @@ export const PATTERN_DETAILS: Record<string, PatternDetail> = {
     code: [{ file: 'apps/web/src/screens/wiki/comic/ComicWiki.tsx', name: 'SpreadCite' }],
   },
   'game-ui': {
-    lead: 'The pieces of the dice table at /play: the die, the bills, the beat chips, the table buttons and the marquee. The greens and the Go blue are game-only colors, kept out of the tokens package on purpose.',
+    lead: 'The pieces of the dice table at /play/table: the die, the bills, the beat chips, the table buttons and the marquee. The greens and the Go blue are game-only colors, kept out of the tokens package on purpose.',
     pictures: [
-      { src: '/figma/d6.png', width: 600, height: 120, alt: 'Six dice showing one to six.', caption: 'D6. One to six.' },
+      { src: '/figma/d6.png', width: 600, height: 408, alt: 'Six dice, one to six, each number a shape of its own, in four rows: yellow for a point, grey for a quiet die, white for trips and red for a bust.', caption: 'D6. One to six, as a point, quiet, trips and a bust.' },
       { src: '/figma/bill.png', width: 534, height: 90, alt: 'Four green HERO CORP bills, for 1, 2, 5 and 10.', caption: 'Bill. One bill per point; the denomination is the stake.' },
       { src: '/figma/beat-chip.png', width: 416, height: 95, alt: 'The four beats, Roll, Decide, Settle and Match, each as an active chip in its color and as an inactive chip.', caption: 'Beat Chip. Active and inactive.' },
       { src: '/figma/table-button.png', width: 828, height: 104, alt: 'Four table buttons: a blue Roll, a yellow Bank 5, a red Press and a dark Main menu.', caption: 'Table Button. Go, Bank, Press and Neutral.' },
-      { src: '/figma/marquee-sign.png', width: 351, height: 186, alt: 'A dark sign ringed with yellow bulbs, reading Never Die Guy, Dice game, From HERO CORP.', caption: 'Marquee Sign.' },
+      { src: '/figma/marquee-sign.png', width: 361, height: 198, alt: 'A dark sign ringed with yellow and white bulbs, reading Never Die Guy, Dice game, From HERO CORP.', caption: 'Marquee Sign.' },
     ],
     rules: [
       'Go is blue, to roll or continue. Bank is the warning yellow, to keep. Press is the primary red, to risk. Neutral is the second choice.',

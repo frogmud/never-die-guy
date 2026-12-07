@@ -6,6 +6,7 @@ import { resolve } from 'node:path';
 import { awaitingArt as awaitingIds, repo } from './content.mjs';
 import { artFor, hostedArt, hostedArtFor, hostedSliverFor, sliverFor, versioned, type HostedArtManifest } from '../../content/wiki/hosted-art.ts';
 import { slimHostedArt } from './hosted-art-bundle.mjs';
+import { IMAGE_MAX } from './hosted-encode.mjs';
 import { readWorkshopManifest, workshopFilesRoot } from './workshop-art.mjs';
 import spreads from '../../content/wiki/spreads.json' with { type: 'json' };
 import selected from '../../content/wiki/subject-art.json' with { type: 'json' };
@@ -48,7 +49,7 @@ test('every hosted entry is a real file under its folder with the recorded hash'
         assert.equal(sha256(file), hash, `${edition.name} ${slot} ${key} does not match its recorded hash`);
       }
       assert.ok(entry.width > 0 && entry.height > 0, `${edition.name} ${slot} has no dimensions`);
-      assert.ok(entry.width <= 2048 && entry.height <= 2048, `${edition.name} ${slot} is larger than the web size`);
+      assert.ok(entry.width <= IMAGE_MAX && entry.height <= IMAGE_MAX, `${edition.name} ${slot} is larger than the web size`);
     }
   }
 });
@@ -115,7 +116,7 @@ test('nothing private leaks into the manifests', () => {
 // Awaiting art: released as placeholders (content.mjs `awaitingArt`), never hosted.
 const awaitingArt = new Set<string>(awaitingIds);
 
-test('once prepared, every numbered spread is hosted or awaiting, never both, and the book opens and closes on drawn matter', { skip: !prepared }, () => {
+test('once prepared, every numbered spread is hosted or awaiting, never both, and each chapter opens and closes on drawn matter', { skip: !prepared }, () => {
   for (const id of awaitingArt) {
     assert.ok(spreads.some(s => s.id === id), `${id} is awaiting art but is not a spread`);
     assert.ok(!hostedArt.slots[`reader:${id}`], `${id} is hosted now; remove it from awaitingArt`);
@@ -126,11 +127,14 @@ test('once prepared, every numbered spread is hosted or awaiting, never both, an
     assert.ok(hostedArtFor(`reader:${spread.id}`, true), `reader:${spread.id} has no hosted thumbnail`);
     assert.ok(hostedArt.slots[`reader:${spread.id}`]?.sliver, `reader:${spread.id} has no filmstrip sliver`);
   }
-  // A matter page exists only while its slot holds a drawn page (reader-matter.ts),
-  // so the back pages with no finished drawing are absent, not required.
-  for (const page of ['cover', 'fm01', 'fm02', 'contents', 'bm00']) {
-    assert.ok(hostedArtFor(`matter:v1-${page}`), `matter:v1-${page} has no hosted image`);
-  }
+  // A matter page exists only while its slot holds a drawn page (reader-matter.ts).
+  // Since December 6, 2026 each chapter is a booklet of his: its cover and leaf
+  // open it and two leaves close it, chapter 1 has the contents, chapter 8 the
+  // end of the volume and two page breaks.
+  const chapters = [1, 2, 3, 4, 5, 6, 7, 8];
+  const matter = [...chapters.flatMap((c) => ['cover', 'leaf', 'back1', 'back2'].map((p) => `c${c}-${p}`)), 'contents', 'bm00', 'c8-break1', 'c8-break2'];
+  for (const page of matter) assert.ok(hostedArtFor(`matter:v1-${page}`), `matter:v1-${page} has no hosted image`);
+  for (const gone of ['cover', 'fm01', 'fm02']) assert.ok(!hostedArt.slots[`matter:v1-${gone}`], `matter:v1-${gone} is the volume's, retired with the chapters`);
   for (const slot of Object.keys(hostedArt.slots)) {
     if (slot.startsWith('reader:')) assert.ok(spreads.some(s => `reader:${s.id}` === slot), `${slot} is hosted but is not a spread`);
   }

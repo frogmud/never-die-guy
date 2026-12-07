@@ -18,14 +18,24 @@ test('the subtitle names the place, the issue and the pages it has', () => {
 });
 
 test('a shared link opens on its key, or on the index an older link carries', () => {
-  const keys = ['portrait', 'headshot', 'v1-012', 'v1-012-2'];
-  assert.equal(resolveArt('headshot', keys), 1);
+  const keys = ['portrait', 'turnaround', 'v1-012', 'v1-012-2'];
+  assert.equal(resolveArt('turnaround', keys), 1);
   assert.equal(resolveArt('v1-012-2', keys), 3);
   assert.equal(resolveArt('2', keys), 2);
   assert.equal(resolveArt('9', keys), null);
   assert.equal(resolveArt('no-such-picture', keys), null);
   assert.equal(resolveArt(null, keys), null);
   assert.equal(resolveArt('', keys), null);
+});
+
+test('a shared headshot link opens the portrait, since the headshot left the gallery', () => {
+  assert.equal(resolveArt('headshot', ['portrait', 'turnaround', 'v1-012']), 0);
+  // A gallery with no portrait has nothing for it to open.
+  assert.equal(resolveArt('headshot', ['v1-012', 'v1-013']), null);
+  // A set that still carried the key would open it as itself.
+  assert.equal(resolveArt('headshot', ['portrait', 'headshot']), 1);
+  // Names an object carries by itself are not keys.
+  assert.equal(resolveArt('constructor', ['portrait']), null);
 });
 
 test('the full tier is fetched only where the stage outgrows the 1200 px file', () => {

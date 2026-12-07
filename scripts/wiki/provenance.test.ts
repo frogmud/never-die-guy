@@ -39,7 +39,11 @@ test('every wiki picture is cut from a checked page or from a master of his own 
   const allowed = /^(volume-1\/wiki-sources\/v1-\d{3}\.png|art\/NDG App Artwork\/masters\/places\/(Place|Lead) - [a-z-]+ - v\d{3}\.png|art\/NDG App Artwork\/masters\/comic\/covers-2026-11-16\/Issue [1-8] - [A-Za-z ]+ - cover\.png)$/;
   for (const asset of subjects.assets) {
     assert.equal(asset.root, 'workspace', `${asset.id} resolves outside the workspace`);
-    assert.match(asset.source, allowed, `${asset.id} is cut from ${asset.source}`);
+    if (asset.source === 'volume-1/reader-set-2026-12-06/matter-v1-bm00.png') {
+      assert.equal(asset.sha256, hosted.slots['matter:v1-bm00'].source);
+    } else {
+      assert.match(asset.source, allowed, `${asset.id} is cut from ${asset.source}`);
+    }
     assert.ok(pages.has(asset.sha256) || masters.has(asset.sha256), `${asset.id}: its source is not one of his drawings`);
   }
   for (const item of app.equipment) {

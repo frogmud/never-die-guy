@@ -220,7 +220,7 @@ function BulletList({ items }: { items: string[] }) {
           key={item}
           sx={{
             fontFamily: tokens.fonts.primary,
-            fontSize: '1.0625rem',
+            fontSize: { xs: '1.0625rem', sm: '1.1875rem' },
             lineHeight: 1.7,
             color: palette.textSecondary,
             '&::marker': { color: palette.textMuted },
@@ -273,7 +273,7 @@ function PageBody({ page }: { page: CorporatePage }) {
             <Typography
               sx={{
                 fontFamily: tokens.fonts.primary,
-                fontSize: { xs: '1.0625rem', md: '1.25rem' },
+                fontSize: { xs: '1.0625rem', md: '1.375rem' },
                 lineHeight: 1.6,
                 color: palette.textSecondary,
               }}

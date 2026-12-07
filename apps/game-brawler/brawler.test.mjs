@@ -345,15 +345,17 @@ test('Settings holds the sound, the speed, the buttons and the gore, and no diff
     press(g, 'right');
   }
   assert.equal(G.buttons, 0);
-  // the gore: off as the game comes, on and off by the hit button or by left and right
+  // the gore: on as the page comes, off and on by the hit button or by left and right
   press(g, 'down');
-  assert.equal(g.valueOf('Gore'), 'Off');
+  assert.equal(g.valueOf('Gore'), 'On');
+  press(g, 'a');
+  assert.deepEqual([G.gore, g.valueOf('Gore')], [false, 'Off']);
+  press(g, 'left');
+  assert.equal(G.gore, true);
+  press(g, 'right');
+  assert.equal(G.gore, false);
   press(g, 'a');
   assert.deepEqual([G.gore, g.valueOf('Gore')], [true, 'On']);
-  press(g, 'left');
-  assert.equal(G.gore, false);
-  press(g, 'right');
-  assert.equal(G.gore, true);
   // the card with its five rows and its two lines of small print still stands on the screen
   const rowsEnd = 74 + g.menuRows().length * 22 + 4 + 11 + 9;
   assert.ok(rowsEnd <= g.H, `Settings runs to ${rowsEnd} on a screen ${g.H} tall`);
@@ -384,20 +386,20 @@ test('the settings are kept between visits, the handheld file keeps its three sl
   h.G.bills = 9; h.G.kos = 4;
   press(h, 'start', 'down', 'a', 'a', 'down', 'right', 'right', 'down', 'right');
   assert.deepEqual(Object.keys(s2.kept), [KEY]);
-  assert.deepEqual(JSON.parse(s2.kept[KEY]), { sound: false, speed: 2, buttons: 1, gore: false });
+  assert.deepEqual(JSON.parse(s2.kept[KEY]), { sound: false, speed: 2, buttons: 1, gore: true });
   press(h, 'down', 'a');
-  assert.equal(JSON.parse(s2.kept[KEY]).gore, true, 'the gore was turned on and it was not kept');
+  assert.equal(JSON.parse(s2.kept[KEY]).gore, false, 'the gore was turned off and it was not kept');
   press(h, 'start', 'mute');
   assert.equal(JSON.parse(s2.kept[KEY]).sound, true, 'Select changed the sound and it was not kept');
   // and the next visit opens with them
   const again = load({ storage: shelf(s2.kept) });
-  assert.deepEqual([again.Sfx.muted, again.G.speed, again.G.buttons, again.G.gore], [false, 2, 1, true]);
-  // a record from before the gore was a setting opens with it off, as the game comes
-  assert.equal(load({ storage: shelf({ [KEY]: '{"sound":true,"speed":1,"buttons":2}' }) }).G.gore, false);
+  assert.deepEqual([again.Sfx.muted, again.G.speed, again.G.buttons, again.G.gore], [false, 2, 1, false]);
+  // a record from before the gore was a setting opens with it on, as the page comes
+  assert.equal(load({ storage: shelf({ [KEY]: '{"sound":true,"speed":1,"buttons":2}' }) }).G.gore, true);
   // a record that is not one changes nothing, and neither does no place to keep it
   for (const junk of ['{', 'null', '7', '{"speed":9,"buttons":-1,"sound":"yes","gore":1,"bills":50}', '{"speed":1.5,"gore":"on"}']) {
     const j = load({ storage: shelf({ [KEY]: junk }) });
-    assert.deepEqual([j.Sfx.muted, j.G.speed, j.G.buttons, j.G.gore, j.G.bills], [false, 0, 0, false, 0], junk);
+    assert.deepEqual([j.Sfx.muted, j.G.speed, j.G.buttons, j.G.gore, j.G.bills], [false, 0, 0, true, 0], junk);
   }
   const bare = running();
   press(bare, 'start', 'down', 'a', 'down', 'a');
@@ -497,10 +499,24 @@ test('Settings says whether the settings are kept, where somebody can say, and t
   assert.ok(main.indexOf('Keep.open()') < main.indexOf('readSettings()\n    Game.G.onSettings'), 'the store is opened before the settings are read');
 });
 
-// His word of December 5, 2026: "gore on as default is preferred". Taken for the handheld
-// file, where he said it: the page and the site's cabinet come with the gore off, as before.
-test('the gore is on as the handheld file comes, a kept setting still wins, and the page comes with it off', () => {
-  assert.equal(load().G.gore, false, 'the page comes with the gore on');
+// His word of December 5, 2026: "gore on as default is preferred", taken first for the handheld
+// file, where he said it. On December 6, 2026 he gave it for the site's brawler too (the game is
+// better with it), so the page and the site's cabinet come with it on: the page's keep turns it on
+// before the kept settings are read, as the handheld's main file does. The rules open with it off
+// in both languages, so neither default is a rule's, and the handheld file does not move.
+test('the gore is on as the handheld file and the page come, a kept setting still wins, and the rules open with it off', () => {
+  const KEY = 'k-crew-through-jc.settings';
+  assert.equal(load().G.gore, true, 'the page comes with the gore off');
+  assert.equal(load({ strict: true }).G.gore, true, 'the game built into a page comes with the gore off');
+  assert.equal(load({ storage: shelf({ [KEY]: '{"gore":false}' }) }).G.gore, false, 'a player who turned the gore off on the page finds it on');
+  assert.equal(load({ storage: shelf({ [KEY]: '{"gore":true}' }) }).G.gore, true);
+  const keep = read('src/65-keep.js');
+  const pageOn = keep.indexOf('\nG.gore = true;'), pageKept = keep.indexOf('settingsIn(JSON.parse(');
+  assert.ok(pageOn > 0 && pageOn < pageKept, 'the page does not turn the gore on before the kept settings are read');
+  assert.equal(keep.split('G.gore = ').length - 1, 1);
+  // the page's default is in its keep alone: no other source sets it, and the rules open with it off, as the Lua's do
+  for (const file of sourceFiles().filter((f) => f !== '65-keep.js')) assert.ok(!/G\.gore = true/.test(read('src/' + file)), `${file} turns the gore on`);
+  assert.ok(/\n {2}gore: false, drops: \[\],/.test(read('src/50-game.js')), 'the web rules no longer open with the gore off, as the Lua does');
   assert.ok(/\n {2}gore = false,/.test(read('handheld/game.lua')), 'the Lua rules no longer open with the gore off, as the web game does');
   const main = read('handheld/main.lua');
   const on = main.indexOf('Game.G.gore = true'), kept = main.indexOf('readSettings()\n    Game.G.onSettings');
@@ -511,9 +527,8 @@ test('the gore is on as the handheld file comes, a kept setting still wins, and 
 });
 
 // His ask of December 5, 2026: a gore setting, with cartoon paint for it. Off as the game comes.
-test('the gore: paint in the one red, a look and nothing else, and off until it is turned on', () => {
-  // off as the game comes, and with it off a whole run throws none
-  assert.equal(load().G.gore, false);
+test('the gore: paint in the one red, a look and nothing else, and none while it is off', () => {
+  // with it off a whole run throws none (playThrough sets it, off unless asked: the page comes with it on)
   const line = (g) => { const { G } = g, p = G.p; return [G.mode, G.stage, G.wave, G.cam, p.x, p.y, p.z, p.hp, p.st, p.chambers, G.bills, G.kos, G.foes.length, G.foes.reduce((n, f) => n + f.x + f.y, 0), G.items.length, G.fx.length, G.frames].join(' '); };
   for (const lead of ['ndg', 'sug', 'keith']) {
     const off = [], on = [];
@@ -6196,8 +6211,9 @@ test('the title plays itself: where the handheld file says so, after twenty seco
   for (const name of ['start', 'pause', 'tick', 'over']) assert.ok(!heard.includes(name), `a ${name} was heard`);
   assert.ok(painted > 0 && G.gore === true, 'the gore was on and nothing was painted');
   {
-    // and with the gore off, as Settings has it from the start, nothing is
+    // and with the gore off, as Settings has it, nothing is
     const h = load();
+    h.G.gore = false;
     h.G.demos = true;
     step(h, DEMO.wait);
     while (h.G.demo) { step(h); assert.equal(h.G.stains.length + h.G.drops.length, 0); }

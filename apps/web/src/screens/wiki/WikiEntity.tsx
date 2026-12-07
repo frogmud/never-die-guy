@@ -3,7 +3,7 @@ import { Navigate, useParams } from 'react-router-dom';
 import { ComicArticle } from './comic/ComicWiki';
 import { WikiNotFound } from './templates/WikiNotFound';
 import { listName } from './comic/groups';
-import { PAGE_TITLES, usePageTitle } from '../../data/page-titles';
+import { PAGE_TITLES, inDiepedia, usePageTitle } from '../../data/page-titles';
 
 export function WikiEntity() {
   const { category, id } = useParams();
@@ -12,7 +12,7 @@ export function WikiEntity() {
   );
   // The article's own name, as its heading shows it (a redirect below sets
   // this for a moment before the page it lands on sets its own).
-  usePageTitle(article ? listName(article) : PAGE_TITLES.notFound);
+  usePageTitle(article ? inDiepedia(listName(article)) : PAGE_TITLES.notFound);
   if (category === 'reading-paths') return <Navigate to="/wiki/issues" replace />;
   if (category === 'reference' && id === 'supporting-appearances') return <Navigate to="/wiki/reference" replace />;
   // Keyed on the route so a new article mounts fresh: no image, scroll or

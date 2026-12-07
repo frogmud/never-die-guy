@@ -25,7 +25,7 @@ export const INSTALL = 'npm install @neverdieguy/ui @neverdieguy/tokens @mui/mat
 
 /** Where the system runs, in the order a visitor meets it. */
 export const USED_BY = [
-  { name: 'The dice game', detail: 'The cabinet at /play: the felt, the bills, the dice, the beat chips and the table buttons.', href: LINKS.game.href },
+  { name: 'The dice game', detail: 'The cabinet at /play/table: the felt, the bills, the dice, the beat chips and the table buttons.', href: LINKS.game.href },
   { name: 'The comic reader', detail: 'The shelf, the scrubber and the reading options, on the same type ramp and the same blue.', href: `${LINKS.game.href}/read` },
   { name: 'The wiki', detail: 'Infoboxes, chips for categories, the reference apparatus and the link previews.', href: `${LINKS.game.href}/wiki` },
   { name: 'HERO CORP USA', detail: 'The company\'s site, black and white, on the same components with its own palette.', href: LINKS.heroCorp.href },

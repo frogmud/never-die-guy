@@ -28,6 +28,7 @@ import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { ComponentType } from 'react';
 import type { WikiContent } from '../../../content/wiki/types';
+import { ownTitle } from './data/title-rule.ts';
 import { browseGroups } from './screens/wiki/comic/groups.ts';
 import { routePaths, srcDir } from './test/route-table.ts';
 import { buildApp } from './test/build-app.ts';
@@ -167,7 +168,7 @@ test('every route mounts in both layouts at both sizes, and the installed one we
         assert.ok(text.trim(), `${where} rendered nothing`);
         assert.doesNotMatch(text, /\bNaN\b|\bundefined\b/, `${where} shows NaN or undefined`);
         const path = browser.window.location.pathname;
-        assert.match(browser.window.document.title, path === '/' || path === '/home' ? /^NEVER DIE GUY$/ : /^(?:.+ · NEVER DIE GUY|NEVER DIE GUY · Volume 1)$/, `${where} landed on ${landed()} without a title of its own`);
+        assert.equal(ownTitle(browser.window.document.title, path === '/' || path === '/home'), true, `${where} landed on ${landed()} without a title of its own (${JSON.stringify(browser.window.document.title)})`);
         (installed ? installedLines : tabLines).push(...audit(browser.window.document, where));
 
         const chrome = chromeOf(page.container);

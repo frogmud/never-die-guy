@@ -6,12 +6,12 @@
  * NEVER DIE GUY
  */
 
-import { useEffect, useRef, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { Box, Paper, Skeleton, Typography } from '@mui/material';
 import type { Article } from '../../../../../content/wiki/types';
 import { tokens } from '../../theme';
 import { groups, listName } from './comic/groups';
+import { HELD_STILL, usePictureState } from './comic/picture-state';
 import { Chip } from '@neverdieguy/ui';
 
 /**
@@ -32,18 +32,20 @@ export function placeholderLabel(a: Article): string {
   return a.name.split(' ').map((w) => w[0]).slice(0, 3).join('');
 }
 
-/** True once the browser has the file decoded, however it got there. */
-const settled = (img: HTMLImageElement | null) => Boolean(img && img.complete && img.naturalWidth > 0);
+/** A portrait arriving after a wait fades in over its skeleton. */
+const ARRIVES = {
+  transition: 'opacity 120ms ease-out',
+} as const;
 
 /**
  * Portrait cell. Holds a skeleton until the image decodes, so rows never jump.
  *
  * A thumbnail the browser already holds (the walk back from an article, a
- * card the hover preview warmed) can fire its load event before the effect
- * that resets the flag runs, which left the picture at zero opacity over the
- * skeleton for good: the grey squares on a phone after sort, open, back
- * (creator, September 27, 2026). The effect asks the element itself, the way
- * WikiImage does, and a file that fails shows the initials instead.
+ * card the hover preview warmed) shows from its first paint, with no skeleton
+ * and no fade: the element is asked as it is attached, the way WikiImage's
+ * is (comic/picture-state.ts). Asking it at all is what ended the grey
+ * squares on a phone after sort, open, back (creator, September 27, 2026). A
+ * file that fails shows the initials instead.
  *
  * A fixed square by default, which is what the table rows want. `fluid`
  * instead takes the full width of its container at a 4:3 frame, for the
@@ -65,15 +67,11 @@ export function WikiArtworkCell({
   size?: number;
   fluid?: boolean;
 }) {
-  const img = useRef<HTMLImageElement>(null);
-  // The source that failed, so an error that fires before the effect (a cached
-  // 404) is not reset to loading, which would hold the skeleton for good.
-  const failed = useRef<string | undefined>(undefined);
-  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
-  // The img is keyed on its source, so a new file mounts a new element and
-  // this effect reads that element, never the old one.
-  useEffect(() => setState(settled(img.current) ? 'ready' : failed.current === src ? 'error' : 'loading'), [src]);
-  const loaded = state === 'ready';
+  // The img is keyed on its source, so a new file mounts a new element and its
+  // state is that element's: asked as it is attached, before the paint, so a
+  // portrait the browser holds shows at once and one that failed stays failed
+  // (comic/picture-state.ts).
+  const { state, shown: loaded, attach, onLoad, onError } = usePictureState(src ?? '');
 
   const frame = fluid
     ? { width: '100%', aspectRatio: '4 / 3' }
@@ -108,21 +106,21 @@ export function WikiArtworkCell({
       )}
       <Box
         key={src}
-        ref={img}
+        ref={attach}
         component="img"
         src={src}
         alt={alt}
         loading="lazy"
         decoding="async"
-        onLoad={() => setState('ready')}
-        onError={() => { failed.current = src; setState('error'); }}
+        onLoad={onLoad}
+        onError={onError}
         sx={{
           width: '100%',
           height: '100%',
           objectFit: 'contain',
           borderRadius: 0.5,
           opacity: loaded ? 1 : 0,
-          transition: 'opacity 120ms ease-out',
+          ...(state === 'held' ? HELD_STILL : ARRIVES),
         }}
       />
     </Box>

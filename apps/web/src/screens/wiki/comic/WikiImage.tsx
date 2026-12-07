@@ -5,12 +5,11 @@
  * a placeholder for a picture instead of one picture for another.
  *
  * A picture the browser already holds (the second visit to an article, or a
- * portrait preloaded by a hover card) can fire its load event before the
- * effect that resets the flag runs, which used to leave the image at zero
- * opacity over a white frame for good. The effect now asks the element
- * itself: an image that is complete with a width is shown at once, whatever
- * order the events came in. A file that fails to load shows the placeholder
- * named for the subject instead of a white box.
+ * portrait preloaded by a hover card) is shown from its first paint, with no
+ * skeleton and no fade: the element is asked as it is attached, before the
+ * paint, never in an effect after it (picture-state.ts). The fade is for a
+ * picture that arrives after a wait and for nothing else. A file that fails
+ * to load shows the placeholder named for the subject instead of a white box.
  *
  * The img keeps the article's own CSS (width, max-height, object-fit); this
  * only adds the cover. With width and height known the browser reserves the
@@ -20,9 +19,9 @@
  * NEVER DIE GUY
  */
 
-import { useEffect, useRef, useState } from 'react';
 import { Box, Skeleton } from '@mui/material';
 import { ArtworkPlaceholder } from '@neverdieguy/ui';
+import { HELD_STILL, usePictureState } from './picture-state';
 
 interface WikiImageProps {
   src: string;
@@ -43,17 +42,16 @@ interface WikiImageProps {
   sizes?: string;
 }
 
-/** True once the browser has the file decoded, however it got there. */
-const settled = (img: HTMLImageElement | null) => Boolean(img && img.complete && img.naturalWidth > 0);
+/** A picture arriving after a wait fades in over its skeleton. */
+const ARRIVES = {
+  transition: 'opacity 160ms ease',
+} as const;
 
 export function WikiImage({ src, alt, width, height, fallbackRatio = '4 / 3', sources, priority = false, srcSet, sizes }: WikiImageProps) {
-  const img = useRef<HTMLImageElement>(null);
-  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   // The picture is keyed on its files, so a new source mounts a new element
-  // and this effect reads that element, never the old one.
+  // and its state is that element's, never the old one's.
   const files = [src, srcSet ?? '', ...(sources?.map((s) => s.srcSet) ?? [])].join('|');
-  useEffect(() => setState(settled(img.current) ? 'ready' : 'loading'), [files]);
-  const loaded = state === 'ready';
+  const { state, shown: loaded, attach, onLoad, onError } = usePictureState(files);
   const sized = Boolean(width && height);
   return (
     <Box sx={{ position: 'relative' }} style={!loaded && !sized ? { aspectRatio: fallbackRatio } : undefined}>
@@ -62,7 +60,7 @@ export function WikiImage({ src, alt, width, height, fallbackRatio = '4 / 3', so
       <picture key={files}>
         {sources?.map((source) => <source key={source.media} media={source.media} srcSet={source.srcSet} />)}
         <img
-          ref={img}
+          ref={attach}
           src={src}
           srcSet={srcSet}
           sizes={srcSet ? sizes : undefined}
@@ -72,9 +70,9 @@ export function WikiImage({ src, alt, width, height, fallbackRatio = '4 / 3', so
           decoding="async"
           width={width}
           height={height}
-          onLoad={() => setState('ready')}
-          onError={() => setState('error')}
-          style={{ opacity: loaded ? 1 : 0, transition: 'opacity 160ms ease' }}
+          onLoad={onLoad}
+          onError={onError}
+          style={{ opacity: loaded ? 1 : 0, ...(state === 'held' ? HELD_STILL : ARRIVES) }}
         />
       </picture>
     </Box>

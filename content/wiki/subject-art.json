@@ -48,11 +48,11 @@
     "reference:receptionist": {
       "image": "/assets/wiki/subjects/receptionist.webp",
       "thumbnail": "/assets/wiki/subjects/receptionist-thumb.webp",
-      "caption": "The HERO CORP receptionist at her counter.",
-      "width": 799,
-      "height": 819,
+      "caption": "The HERO CORP receptionist shrugs behind the counter.",
+      "width": 952,
+      "height": 625,
       "thumbnailWidth": 512,
-      "thumbnailHeight": 384
+      "thumbnailHeight": 383
     },
     "reference:security-guard": {
       "image": "/assets/wiki/subjects/security-guard.webp",
@@ -154,16 +154,16 @@
       "fullHeight": 1920
     },
     "events:point-pleasant-disaster": {
-      "image": "/assets/wiki/subjects/the-cable-connection.webp",
-      "thumbnail": "/assets/wiki/subjects/the-cable-connection-thumb.webp",
-      "caption": "Keith with the loose cable at the Dying Saucer.",
+      "image": "/assets/wiki/subjects/wrecked-point-pleasant-pier.webp",
+      "thumbnail": "/assets/wiki/subjects/wrecked-point-pleasant-pier-thumb.webp",
+      "caption": "Never Die Guy walks into the wreckage of the Point Pleasant pier.",
       "width": 1200,
-      "height": 1011,
+      "height": 952,
       "thumbnailWidth": 512,
       "thumbnailHeight": 384,
-      "full": "/assets/wiki/subjects/the-cable-connection-full.webp",
-      "fullWidth": 2401,
-      "fullHeight": 2022
+      "full": "/assets/wiki/subjects/wrecked-point-pleasant-pier-full.webp",
+      "fullWidth": 2355,
+      "fullHeight": 1869
     },
     "concepts:recovery-and-return-anchors": {
       "image": "/assets/wiki/subjects/return-anchors.webp",
@@ -381,26 +381,26 @@
     "organizations:the-directors": {
       "image": "/assets/wiki/subjects/the-directors-at-the-table.webp",
       "thumbnail": "/assets/wiki/subjects/the-directors-at-the-table-thumb.webp",
-      "caption": "The Directors at the boardroom table with Clausen.",
+      "caption": "Two of the Directors at the boardroom table.",
       "width": 1200,
-      "height": 639,
+      "height": 1171,
       "thumbnailWidth": 512,
-      "thumbnailHeight": 385,
+      "thumbnailHeight": 384,
       "full": "/assets/wiki/subjects/the-directors-at-the-table-full.webp",
-      "fullWidth": 1664,
-      "fullHeight": 886
+      "fullWidth": 1249,
+      "fullHeight": 1219
     },
     "organizations:k-crew": {
       "image": "/assets/wiki/subjects/k-crew-before-the-general.webp",
       "thumbnail": "/assets/wiki/subjects/k-crew-before-the-general-thumb.webp",
-      "caption": "The four heroes stand before the General's desk.",
+      "caption": "Keith Man and Mr. Kevin in recovery.",
       "width": 1200,
-      "height": 573,
+      "height": 770,
       "thumbnailWidth": 512,
-      "thumbnailHeight": 384,
+      "thumbnailHeight": 385,
       "full": "/assets/wiki/subjects/k-crew-before-the-general-full.webp",
-      "fullWidth": 2422,
-      "fullHeight": 1157
+      "fullWidth": 2458,
+      "fullHeight": 1577
     },
     "events:hell-gate": {
       "image": "/assets/wiki/subjects/clausen-and-the-escorts-on-the-floor.webp",
@@ -485,6 +485,18 @@
       "full": "/assets/wiki/subjects/never-die-guy-dice-game-full.webp",
       "fullWidth": 2458,
       "fullHeight": 1577
+    },
+    "places:hell": {
+      "image": "/assets/wiki/subjects/hell-black-door.webp",
+      "thumbnail": "/assets/wiki/subjects/hell-black-door-thumb.webp",
+      "caption": "The black doorway to Hell at the end of Oy.",
+      "width": 800,
+      "height": 1200,
+      "thumbnailWidth": 341,
+      "thumbnailHeight": 512,
+      "full": "/assets/wiki/subjects/hell-black-door-full.webp",
+      "fullWidth": 1707,
+      "fullHeight": 2560
     }
   },
   "galleries": {
@@ -641,50 +653,14 @@
     "travelers:keith-man:v1-040": {
       "image": "/assets/wiki/subjects/the-cable-connection.webp",
       "thumbnail": "/assets/wiki/subjects/the-cable-connection-thumb.webp",
-      "caption": "Keith with the loose cable at the Dying Saucer.",
+      "caption": "Keith reaches Kevin above the arena, holding the loose cable.",
       "width": 1200,
-      "height": 1011,
+      "height": 934,
       "thumbnailWidth": 512,
       "thumbnailHeight": 384,
       "full": "/assets/wiki/subjects/the-cable-connection-full.webp",
-      "fullWidth": 2401,
-      "fullHeight": 2022
-    },
-    "travelers:mr-kevin:v1-040": {
-      "image": "/assets/wiki/subjects/the-cable-connection.webp",
-      "thumbnail": "/assets/wiki/subjects/the-cable-connection-thumb.webp",
-      "caption": "Keith with the loose cable at the Dying Saucer.",
-      "width": 1200,
-      "height": 1011,
-      "thumbnailWidth": 512,
-      "thumbnailHeight": 384,
-      "full": "/assets/wiki/subjects/the-cable-connection-full.webp",
-      "fullWidth": 2401,
-      "fullHeight": 2022
-    },
-    "travelers:keith-man:v1-057": {
-      "image": "/assets/wiki/subjects/reconstruction-anchors.webp",
-      "thumbnail": "/assets/wiki/subjects/reconstruction-anchors-thumb.webp",
-      "caption": "Stitch works on the two recovered anchors while NDG assists with the reconstruction.",
-      "width": 1200,
-      "height": 743,
-      "thumbnailWidth": 512,
-      "thumbnailHeight": 384,
-      "full": "/assets/wiki/subjects/reconstruction-anchors-full.webp",
-      "fullWidth": 2381,
-      "fullHeight": 1475
-    },
-    "travelers:mr-kevin:v1-057": {
-      "image": "/assets/wiki/subjects/reconstruction-anchors.webp",
-      "thumbnail": "/assets/wiki/subjects/reconstruction-anchors-thumb.webp",
-      "caption": "Stitch works on the two recovered anchors while NDG assists with the reconstruction.",
-      "width": 1200,
-      "height": 743,
-      "thumbnailWidth": 512,
-      "thumbnailHeight": 384,
-      "full": "/assets/wiki/subjects/reconstruction-anchors-full.webp",
-      "fullWidth": 2381,
-      "fullHeight": 1475
+      "fullWidth": 2314,
+      "fullHeight": 1802
     },
     "travelers:stitch-up-girl:v1-057": {
       "image": "/assets/wiki/subjects/reconstruction-anchors.webp",
@@ -873,18 +849,6 @@
       "fullHeight": 2560
     },
     "travelers:never-die-guy:v1-047": {
-      "image": "/assets/wiki/subjects/ndg-two-anchors.webp",
-      "thumbnail": "/assets/wiki/subjects/ndg-two-anchors-thumb.webp",
-      "caption": "Never Die Guy holds Keith and Kevin's recovered anchors.",
-      "width": 1200,
-      "height": 609,
-      "thumbnailWidth": 512,
-      "thumbnailHeight": 384,
-      "full": "/assets/wiki/subjects/ndg-two-anchors-full.webp",
-      "fullWidth": 2371,
-      "fullHeight": 1203
-    },
-    "places:the-dying-saucer:v1-047": {
       "image": "/assets/wiki/subjects/ndg-two-anchors.webp",
       "thumbnail": "/assets/wiki/subjects/ndg-two-anchors-thumb.webp",
       "caption": "Never Die Guy holds Keith and Kevin's recovered anchors.",
@@ -1433,15 +1397,6 @@
       "fullWidth": 2324,
       "fullHeight": 2509
     },
-    "concepts:superpowers:v1-003": {
-      "image": "/assets/wiki/subjects/kevin-scope-eye.webp",
-      "thumbnail": "/assets/wiki/subjects/kevin-scope-eye-thumb.webp",
-      "caption": "Kevin's scope eye before the Point Pleasant Disaster.",
-      "width": 870,
-      "height": 819,
-      "thumbnailWidth": 512,
-      "thumbnailHeight": 384
-    },
     "travelers:mr-kevin:v1-003": {
       "image": "/assets/wiki/subjects/kevin-scope-eye.webp",
       "thumbnail": "/assets/wiki/subjects/kevin-scope-eye-thumb.webp",
@@ -1487,7 +1442,7 @@
       "fullWidth": 2263,
       "fullHeight": 906
     },
-    "concepts:superpowers:v1-136": {
+    "concepts:superpowers:v1-150": {
       "image": "/assets/wiki/subjects/keith-gun-leg-blast.webp",
       "thumbnail": "/assets/wiki/subjects/keith-gun-leg-blast-thumb.webp",
       "caption": "Keith fires an energy blast from his gun leg.",
@@ -1499,7 +1454,7 @@
       "fullWidth": 2468,
       "fullHeight": 1126
     },
-    "travelers:keith-man:v1-136": {
+    "travelers:keith-man:v1-150": {
       "image": "/assets/wiki/subjects/keith-gun-leg-blast.webp",
       "thumbnail": "/assets/wiki/subjects/keith-gun-leg-blast-thumb.webp",
       "caption": "Keith fires an energy blast from his gun leg.",

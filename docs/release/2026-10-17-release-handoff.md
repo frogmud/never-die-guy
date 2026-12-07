@@ -8,7 +8,7 @@ This file is the record: what was found, what was done, what the download suppor
 build and deploy, where the evidence goes, and what waits on the creator.
 
 Read with `docs/release/launch.md` (the launch button), `docs/release/artwork.md` (the asset map),
-`docs/release/evidence/README.md` (the trademark screenshots) and `docs/release/notes-1.0.0.md`
+`docs/release/evidence/README.md` (the trademark screenshots) and `docs/release/notes-1.0.1.md`
 (the release notes).
 
 ## What was found
@@ -122,8 +122,8 @@ missing and whether it blocks.
 
 **Evidence tooling.** `scripts/release/evidence.mjs` and `docs/release/evidence/README.md`
 (below). `vite.config.ts` injects `<meta name="ndg-build" content="<commit>">` into the built
-page so a capture names the deployed commit. `docs/release/notes-1.0.0.md` is the release
-notes `launch.mjs` reads; `CHANGELOG.md` has a 1.0.0 entry.
+page so a capture names the deployed commit. `docs/release/notes-1.0.1.md` is the release
+notes `launch.mjs` reads; `CHANGELOG.md` has a 1.0.1 entry.
 
 **Tests after this pass:** 266 web (18 todo), 92 engine (4 todo), 52 wiki (one skipped),
 30 HERO CORP (8 todo), 8 release, 16 security (one skipped), 12 dependency; the production

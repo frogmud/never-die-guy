@@ -23,14 +23,14 @@ import "./comic-wiki.css";
 import { articleArt, artworkFor, galleryArt, hasInAppAssignment, isWikiPanelAllowed } from "./in-app-art";
 import { activeSection, articleStructure, hashTargetId, type Heading } from "./article-structure";
 import { WikiArticleCard } from "../WikiArticleCard";
-import { AUTHOR_CITATION, FROM_ARTICLE, READER_WINDOW, isSheetEntry, readsInTab, sheetEntry, collectExternalLinks, collectReferences, collectSources, readerWindowHref, useLetter, type Reference, type SourceEntry } from "./citations";
+import { AUTHOR_CITATION, FROM_ARTICLE, READER_WINDOW, chapterCoverId, isSheetEntry, readsInTab, sheetEntry, collectExternalLinks, collectReferences, collectSources, readerWindowHref, useLetter, type Reference, type SourceEntry } from "./citations";
 import { LinkPreview } from "./LinkPreview";
 import { ARRIVAL_NOTICE_KEY, BOOKMARKS_KEY, POSITION_KEY, keepPlace } from "./reader-state";
 import { WikiImage } from "./WikiImage";
 import { EquipmentDetails, equipmentSlots } from "./EquipmentDetails";
 import { LightboxOpen, WikiLightbox, useLightboxOpen, type LightboxItem } from "./WikiLightbox";
 import { resolveArt } from "./lightbox-step";
-import { GALLERY_SIZES, INFOBOX_SIZES, PANEL_SIZES, PICTURE_FACE_SIZES, PICTURE_TABLE_SIZES, artSrcSet } from "./art-srcset";
+import { GALLERY_SIZES, INFOBOX_SIZES, INFOBOX_TALL_SIZES, PANEL_SIZES, PICTURE_FACE_SIZES, PICTURE_TABLE_SIZES, artSrcSet } from "./art-srcset";
 import { isPictureTable, pictureRows, picturedSpreads } from "./picture-table";
 import { useArtwork } from "./artwork-project";
 
@@ -108,7 +108,7 @@ function ArticleApparatus({ notes, references, sources, external }: { notes: Art
               ? <a href={`#cite-${ref.n}-1`} aria-label="Jump up to the citation">^</a>
               : Array.from({ length: ref.uses }, (_, i) => <a key={i} href={`#cite-${ref.n}-${i + 1}`} aria-label={`Jump up to citation ${useLetter(i)}`}><i>{useLetter(i)}</i></a>)}
           </span>
-          <a href={readerWindowHref(ref.href)} target={READER_WINDOW} data-cite={ref.href} data-pages={ref.pages} aria-label={`Open the comic at pages ${ref.pages} in its own window`}>pp. {ref.pages}</a>
+          <a href={readerWindowHref(ref.href)} target={READER_WINDOW} data-cite={ref.href} data-pages={ref.pages} aria-label={`Open the comic at ${ref.issue ? `issue ${ref.issue}, ` : ''}pages ${ref.pages} in its own window`}>pp. {ref.pages}</a>
           {ref.issue && <span className="apparatus__meta">, Issue {ref.issue}{ref.issueName ? `, ${ref.issueName}` : ''}.</span>}
         </li>)}
       </ol>
@@ -198,7 +198,6 @@ function readableScope(scope?: string): string | undefined {
 export function ArticleInfobox({
   article,
   portrait,
-  wide,
   portraitWidth,
   portraitHeight,
   portraitFull,
@@ -207,8 +206,6 @@ export function ArticleInfobox({
 }: {
   article: Article;
   portrait?: string;
-  /** The 16:9 crop of the same drawing, shown in place of the portrait on a phone. */
-  wide?: string;
   /**
    * The portrait's shown size and its full tier; only for the wiki's own file. The size reserves
    * the picture's box before the file lands, so the rows under it never move.
@@ -240,15 +237,21 @@ export function ArticleInfobox({
   if (scope) rowsAfter.push(["Covers", scope]);
   const [statusShown, setStatusShown] = useState(false);
   const openArt = useLightboxOpen();
+  // One portrait on every screen (creator, December 6, 2026): a phone shows
+  // the file the desktop shows, whole. A picture taller than it is wide says
+  // so, and the phone's stylesheet gives it the desktop's size on the same
+  // white paper instead of filling the 4:3 box with a crop of it. An issue's
+  // cover has its own rule there (its shape, capped at 240 tall).
+  const tall = article.category !== "issues" && !!portraitWidth && !!portraitHeight && portraitHeight > portraitWidth;
 
   return (
     <aside className={article.category === "issues" ? "infobox infobox--issue" : "infobox"} aria-label={`About ${article.name}`}>
       <p className="infobox__name">{article.name}</p>
-      <div className="infobox__media">
+      <div className="infobox__media" data-tall={tall || undefined}>
         {portrait ? (
           <button type="button" className="artwork-open" onClick={() => openArt(portrait)} aria-label={`View artwork: ${article.name}`}>
-            <WikiImage src={portrait} alt={article.name} width={portraitWidth} height={portraitHeight} fallbackRatio="1 / 1" priority sources={wide ? [{ media: '(max-width: 800px)', srcSet: wide }] : undefined}
-              srcSet={artSrcSet(portrait, portraitWidth, portraitFull, portraitFullWidth)} sizes={INFOBOX_SIZES} />
+            <WikiImage src={portrait} alt={article.name} width={portraitWidth} height={portraitHeight} fallbackRatio="1 / 1" priority
+              srcSet={artSrcSet(portrait, portraitWidth, portraitFull, portraitFullWidth)} sizes={tall ? INFOBOX_TALL_SIZES : INFOBOX_SIZES} />
           </button>
         ) : ART_BRIEFS[`${article.category}:${article.id}`] ? (
           <div className="infobox__placeholder infobox__placeholder--brief">
@@ -731,9 +734,6 @@ export function ComicArticle({ article }: { article: Article }) {
   const tablePanels = pictured.flatMap(id => article.gallery.filter(panel => panel.id === id && isWikiPanelAllowed(id) && !sameArt(portrait, panelImage(article, panel, artwork.project))).slice(0, 1));
   const pictureSource = useMemo(() => ({ article, project: artwork.project }), [article, artwork.project]);
   const customPortrait = !hasInAppAssignment(`portrait:${article.category}:${article.id}`) && imageFor(artwork.project, `portrait:${article.category}:${article.id}`);
-  // The phone's wide crop belongs to the wiki's own portrait, never to a CMS
-  // assignment, so it rides only when the portrait on the page is that file.
-  const widePortrait = selectedArt && "wide" in selectedArt && portrait === selectedArt.portrait ? selectedArt.wide : undefined;
   // The portrait's sizes and its full tier belong to the wiki's own file the same way.
   const ownPortrait = !!selectedArt && portrait === selectedArt.portrait;
   const portraitSizes: { width?: number; height?: number; full?: string; fullWidth?: number; fullHeight?: number } =
@@ -748,18 +748,20 @@ export function ComicArticle({ article }: { article: Article }) {
   // The quick gallery's set: the portrait, the equipment, then every figure
   // with a picture, in reading order. A figure opens it on its own image URL.
   const artItems: LightboxItem[] = [];
+  // A traveler's browsing thumbnail is the square headshot, another cut of the
+  // same drawing: in the strip it stood for the portrait, and beside it stood
+  // the headshot's own item with the same file, the same picture twice
+  // (creator, December 6, 2026). The portrait's thumbnail is the portrait, and
+  // the headshot is no picture of the gallery: it stays where it is a face
+  // (cards, link previews, picture rows). An old ?art=headshot link opens the
+  // portrait (resolveArt). A subject's thumbnail is its own lead, cut small.
+  const headshotThumb = ownPortrait && !!selectedArt && 'wide' in selectedArt;
   if (portrait) artItems.push({
-    key: 'portrait', image: portrait, thumbnail: artworkFor(artwork.project, article.category, article.id, 'thumbnail') || portrait,
+    key: 'portrait', image: portrait, thumbnail: headshotThumb ? portrait : artworkFor(artwork.project, article.category, article.id, 'thumbnail') || portrait,
     caption: (customPortrait ? undefined : selectedArt?.portraitCaption) || article.name,
     ...portraitSizes,
   });
-  // A traveler's square headshot is a picture of its own (creator, October 10,
-  // 2026: the strip showed it, the stage never did), right after the portrait.
-  if (portrait && ownPortrait && selectedArt && 'wide' in selectedArt) artItems.push({
-    key: 'headshot', image: selectedArt.thumbnail, thumbnail: selectedArt.thumbnail, caption: `${article.name}, headshot`,
-    width: selectedArt.headshotWidth, height: selectedArt.headshotHeight,
-  });
-  // The turnaround sheet follows the headshot: front, side, three-quarter and back, drawn at one scale for all six.
+  // The turnaround sheet follows the portrait: front, side, three-quarter and back, drawn at one scale for all six.
   if (portrait && ownPortrait && selectedArt && 'turnaround' in selectedArt && selectedArt.turnaround) artItems.push({
     key: 'turnaround', image: selectedArt.turnaround, thumbnail: selectedArt.turnaround, caption: `${article.name}, turnaround`,
     width: selectedArt.turnaroundWidth, height: selectedArt.turnaroundHeight,
@@ -814,7 +816,8 @@ export function ComicArticle({ article }: { article: Article }) {
   const issueSpreads = article.category === "issues" && article.issue ? content.spreads.filter(s => s.issue === article.issue).sort((a, b) => a.order - b.order) : [];
   const issueOpening = issueSpreads[0];
   const issueClosing = issueSpreads[issueSpreads.length - 1];
-  const issueStart = issueOpening ? readerWindowHref(`/read?spread=${issueOpening.id}`) : undefined;
+  // Since December 6, 2026 a chapter is read on its own, from its cover.
+  const issueStart = issueOpening && article.issue ? readerWindowHref(`/read?spread=${chapterCoverId(article.issue)}`) : undefined;
   const issuePages = issueOpening && issueClosing ? `${issueOpening.page}–${issueClosing.page + issueClosing.pages - 1}` : "";
   // Before the reader opens at the issue's first page and overwrites the
   // saved place, that place joins the bookmarks and the reader is left a
@@ -916,7 +919,7 @@ export function ComicArticle({ article }: { article: Article }) {
       </header>
       <div className="article-layout">
         <aside>
-          <ArticleInfobox article={article} portrait={portrait} wide={widePortrait} portraitWidth={portraitSizes.width} portraitHeight={portraitSizes.height} portraitFull={portraitSizes.full} portraitFullWidth={portraitSizes.fullWidth} caption={customPortrait ? undefined : selectedArt?.portraitCaption} />
+          <ArticleInfobox article={article} portrait={portrait} portraitWidth={portraitSizes.width} portraitHeight={portraitSizes.height} portraitFull={portraitSizes.full} portraitFullWidth={portraitSizes.fullWidth} caption={customPortrait ? undefined : selectedArt?.portraitCaption} />
           <ArticleContents {...contents} />
           {dockUp && <ArticleDock name={article.name} saved={isSaved} onSave={() => toggleSave(article.route)} />}
           <PhoneContents {...contents} />

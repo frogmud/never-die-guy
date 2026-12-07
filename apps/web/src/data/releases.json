@@ -1,10 +1,15 @@
 [
   {
-    "version": "1.0.0",
-    "date": "2026-12-05",
-    "file": "never-die-guy-1.0.0.zip",
-    "size": 384310,
-    "sha256": "4ba0c63d6151b221cf70c3bb0d573774b92c0361c645f96f2a18771045f1db35",
+    "version": "1.0.1",
+    "date": "2026-12-07",
+    "file": "never-die-guy-1.0.1.zip",
+    "size": 388173,
+    "sha256": "72f08de5b5046f4de8fff3df94980567dc4f1e46d59c21488e686beb5552e96d",
+    "withComic": {
+      "file": "never-die-guy-1.0.1-with-comic.zip",
+      "size": 183494021,
+      "sha256": "fc0c4b7dc6a647ebedf971c3a459111b5da1dce791b11e54f853870110dfe196"
+    },
     "notes": []
   }
 ]

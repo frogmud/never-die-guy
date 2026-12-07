@@ -40,7 +40,11 @@ export function characterArt(category: string, id: string) {
   return {
     portrait: `${base}-portrait.webp`,
     thumbnail: `${base}-headshot.webp`,
-    /** The 16:9 head-and-shoulders crop of the same drawing, for the phone infobox. */
+    /**
+     * The 3:2 head-and-shoulders crop of the same drawing. The phone's infobox showed it until
+     * December 6, 2026 (the creator: one portrait on every screen); no screen draws it now. The
+     * file and its ledger entries stay, and the field marks the six travelers' own art.
+     */
     wide: `${base}-wide.webp`,
     ...size,
   };

@@ -35,7 +35,7 @@ export function CardTitle({ children }: { children: ReactNode }) {
 
 export function Body({ children, size = 'small', sx }: { children: ReactNode; size?: 'small' | 'large'; sx?: object }) {
   return (
-    <Typography sx={{ fontSize: size === 'large' ? '1.0625rem' : '0.9375rem', lineHeight: size === 'large' ? 1.7 : 1.65, color: tokens.colors.text.secondary, ...sx }}>
+    <Typography sx={{ fontSize: size === 'large' ? { xs: '1.0625rem', sm: '1.1875rem' } : { xs: '0.9375rem', sm: '1rem' }, lineHeight: size === 'large' ? 1.7 : 1.65, color: tokens.colors.text.secondary, ...sx }}>
       {children}
     </Typography>
   );

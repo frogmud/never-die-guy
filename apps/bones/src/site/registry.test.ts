@@ -127,11 +127,17 @@ test('every page of the sidebar has a route, its own title and its own address',
   }
   const titles = PATHS.map(titleFor);
   assert.equal(new Set(titles).size, titles.length, 'two pages share a title');
+  // Plain words, no separator (the creator's word, December 6, 2026), and the site named once.
+  for (const title of titles) {
+    assert.doesNotMatch(title, /[\u00b7\u2022|\u2013\u2014]|\s-\s/, `${JSON.stringify(title)} carries a separator`);
+    assert.equal(title.split('BONES').length, 2, `${JSON.stringify(title)} does not name BONES once`);
+  }
 });
 
 test('a trailing slash is the same page', () => {
-  assert.equal(titleFor('/components/button/'), 'Button · BONES');
-  assert.equal(titleFor('/components'), 'Components · BONES');
+  assert.equal(titleFor('/components/button/'), 'Button in BONES');
+  assert.equal(titleFor('/components'), 'Components in BONES');
+  assert.equal(titleFor('/using-bones/'), 'Using BONES');
   assert.equal(titleFor('/nowhere'), 'BONES');
   assert.equal(canonicalFor('/'), ORIGIN);
   assert.equal(canonicalFor('/use/'), `${ORIGIN}/use`);

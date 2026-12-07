@@ -23,7 +23,7 @@ function Swatch({ name, value, use }: SwatchProps) {
   return (
     <BaseCard padding={2} sx={{ height: '100%' }}>
       <Box aria-hidden sx={{ height: 64, borderRadius: `${tokens.radius.lg}px`, bgcolor: value, border: `1px solid ${tokens.colors.border}`, mb: 1.5 }} />
-      <Typography sx={{ fontWeight: 600, fontSize: '0.9375rem' }}>{name}</Typography>
+      <Typography sx={{ fontWeight: 600, fontSize: { xs: '0.9375rem', sm: '1rem' } }}>{name}</Typography>
       <Typography sx={{ ...mono, mb: 0.75 }}>{value}</Typography>
       <Typography sx={{ fontSize: '0.875rem', lineHeight: 1.5, color: tokens.colors.text.secondary, overflowWrap: 'anywhere' }}>{use}</Typography>
     </BaseCard>

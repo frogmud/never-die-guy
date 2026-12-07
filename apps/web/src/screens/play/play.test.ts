@@ -28,7 +28,8 @@
  *   second run is paid beside the first, and its receipt carries the tab's
  *   best for the lead. A run that is left pays nothing.
  * - Nothing new is kept past the tab: a refresh keeps the purse, and a new tab
- *   starts at nothing, with the gore off and the game's record unwritten.
+ *   starts at nothing, with the gore on (as the page comes since December 6,
+ *   2026) and the game's record unwritten.
  *
  * The game is one for the page's life (the lead chosen lives in it), and the
  * built app is imported once for the file, so each session says which lead it
@@ -187,8 +188,8 @@ function pressKey(browser: Browser, code: string, key = code) {
 async function standAt(browser: Browser, container: HTMLElement, lead: (typeof LEADS)[number][0] = 'ndg') {
   assert.ok(await waitFor(browser, () => gameOf(browser)?.state() === 'ready'), 'the game is not at ready');
   const game = gameOf(browser)!;
-  // The game's own defaults, whatever an earlier session in this file set.
-  game.set({ speed: 0, buttons: 0, gore: false });
+  // The game as the page comes, whatever an earlier session in this file set.
+  game.set({ speed: 0, buttons: 0, gore: true });
   assert.ok(game.choose(lead), `${lead} cannot be chosen`);
   await settle(browser, container, () => trimmed(container.querySelector('#play-lead')).startsWith(LEADS.find(([id]) => id === lead)![1]));
   return game;
@@ -223,7 +224,7 @@ test('/play opens on the lead standing ready, one confirm starts the fight, and 
 
     // Ready: the game's own, through its seam. No attract screen, no floor, no second Start.
     assert.equal(browser.window.location.pathname, '/play');
-    assert.equal(document.title, 'K-Crew through JC · NEVER DIE GUY');
+    assert.equal(document.title, 'K-Crew through JC');
     assert.deepEqual([...container.querySelectorAll('h1')].map(trimmed), ['K-Crew through JC']);
     assert.equal(buttonNamed(container, 'New game'), null, 'the dice table\'s start screen is on /play');
     assert.doesNotMatch(text(), /Dice game|Press start|New game/i, 'ready stands behind an attract screen');
@@ -541,8 +542,12 @@ test('the panel: the controls of the layout chosen, the game\'s settings, and th
     click(buttonNamed(container, 'Buttons: Type A'), 'Buttons');
     await settle(browser, container, () => buttonNamed(container, 'Buttons: Type A') === null);
     assert.equal(game.settings().buttons, 1);
+    // The gore is on as the cabinet comes (the creator, December 6, 2026), and the switch shows it on under its own label.
+    assert.equal(input('Gore')!.checked, true, 'the Gore switch does not show on');
     click(input('Gore'), 'Gore');
-    assert.ok(await waitFor(browser, () => game.settings().gore === true), 'Gore on did not reach the game');
+    assert.ok(await waitFor(browser, () => game.settings().gore === false), 'Gore off did not reach the game');
+    await settle(browser, container, () => input('Gore')?.checked === false);
+    assert.equal(input('Gore')!.checked, false, 'the Gore switch still shows on');
     // The Controls tab follows the layout chosen.
     click(tab('Controls'), 'the Controls tab');
     await settle(browser, container, () => rows().length === 6);
@@ -551,11 +556,11 @@ test('the panel: the controls of the layout chosen, the game\'s settings, and th
     // Kept: the game's one record of its four settings, and nothing else new.
     const kept = JSON.parse(browser.window.localStorage.getItem(GAME_RECORD) ?? 'null') as Record<string, unknown> | null;
     assert.deepEqual(kept && Object.keys(kept).sort(), ['buttons', 'gore', 'sound', 'speed']);
-    assert.deepEqual({ speed: kept!.speed, buttons: kept!.buttons, gore: kept!.gore }, { speed: 1, buttons: 1, gore: true });
+    assert.deepEqual({ speed: kept!.speed, buttons: kept!.buttons, gore: kept!.gore }, { speed: 1, buttons: 1, gore: false });
     assert.deepEqual(strangers(browser), [], 'the cabinet keeps something new past the tab');
     assert.deepEqual(Object.keys(browser.window.sessionStorage).filter((key) => key !== PURSE && key !== BESTS), [], 'the cabinet keeps something new in the tab');
   } finally {
-    gameOf(browser)?.set({ speed: 0, buttons: 0, gore: false });
+    gameOf(browser)?.set({ speed: 0, buttons: 0, gore: true });
     await page.unmount();
   }
 });
@@ -817,10 +822,11 @@ test('a refresh keeps the tab\'s purse and its bests, and a new tab starts at no
   page = await mountApp(browser, await freshPage('new-tab'), '/play', PHONE);
   try {
     assert.match(page.container.textContent ?? '', /Nothing is saved past this tab/, 'a new tab does not start with an empty purse');
-    // The cabinet comes with the gore off, by the creator's word of December 5, 2026 ("a censored version on the app is
-    // okay"), and arriving writes nothing to the game's record: it is written when a setting is first changed.
+    // The cabinet comes with the gore on, by the creator's word of December 6, 2026 (the game is better with it; until
+    // then it came off, "a censored version on the app is okay"), and arriving writes nothing to the game's record: it
+    // is written when a setting is first changed.
     assert.ok(await waitFor(browser, () => gameOf(browser)?.state() === 'ready'), 'the game is not at ready in a new tab');
-    assert.deepEqual(gameOf(browser)!.settings(), { sound: false, speed: 0, buttons: 0, gore: false }, 'a new tab\'s game does not come as the game comes');
+    assert.deepEqual(gameOf(browser)!.settings(), { sound: false, speed: 0, buttons: 0, gore: true }, 'a new tab\'s game does not come as the page comes');
     assert.equal(browser.window.localStorage.getItem(GAME_RECORD), null, 'arriving at /play wrote the game\'s record');
     assert.equal(await walletInShop(page.container), '0', 'a new tab starts with bills');
     assert.equal(browser.window.sessionStorage.getItem(PURSE), null);

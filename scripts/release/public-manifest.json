@@ -33,10 +33,6 @@
     "docs/queue.md",
     "docs/handoff/",
     "docs/release/evidence/",
-    "docs/typography/ndg-pixel/proofs/",
-    "docs/typography/ndg-sans/proofs/",
-    "docs/typography/ndg-comic/proofs/",
-    "docs/typography/ndg-mono/proofs/",
     "scripts/release/export-public.test.mjs"
   ],
   "forbiddenPaths": ["fonts/pp/"],

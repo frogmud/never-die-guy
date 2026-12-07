@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ARRIVAL_NOTICE_MS, fitSpread, formatSide, keepPlace, parseArrivalNotice, parseBookmarkSides, parseBookmarks, parsePreferences, parseSide, readingSequence, resolveSpread, sideIn, visibleRow, visibleSpread } from '../../apps/web/src/screens/wiki/comic/reader-state.ts';
 import { issueFrom } from '../../apps/web/src/screens/wiki/comic/reader-preload.ts';
-import { buildReaderPages, isMatter, nearestSpread } from '../../apps/web/src/screens/wiki/comic/reader-matter.ts';
+import { buildReaderPages, chapterOf, chapterOpenings, isMatter, nearestSpread } from '../../apps/web/src/screens/wiki/comic/reader-matter.ts';
 import type { InAppAsset, InAppLibrary } from '../../content/wiki/in-app.ts';
 import type { Spread } from '../../content/wiki/types.ts';
 
@@ -106,78 +106,77 @@ function library(assignments: Record<string, string>): InAppLibrary {
 }
 
 const filled = library({
-  'matter:v1-cover': 'ink-cover',
+  'matter:v1-c1-cover': 'ink-cover',
+  'matter:v1-c2-cover': 'ink-cover',
+  'matter:v1-c2-back2': 'ink-bm03',
   'matter:v1-bm00': 'ink-bm00',
-  'matter:v1-bm03': 'ink-bm03',
 });
 
 test('matter pages exist only where artwork is assigned', () => {
   // An unfilled slot is an absent page, not an empty one, so a build with no
-  // private library (every hosted build) reads exactly the drawn book.
+  // private library and no hosted pages reads exactly the drawn book.
   assert.deepEqual(buildReaderPages(spreads, library({})), spreads);
   assert.deepEqual(buildReaderPages([], filled), []);
 });
 
-test('matter wraps the book in reading order and takes its shape from the artwork', () => {
+test('each chapter opens on its own cover and closes on its own leaves, and takes its shape from the artwork', () => {
+  // The book is read a chapter at a time since December 6, 2026: matter
+  // belongs to its chapter. The fixture's chapter 1 is v1-cover and v1-wide,
+  // its chapter 2 is v1-return; bm00 is chapter 8's and there is no chapter 8.
   const pages = buildReaderPages(spreads, filled);
-  assert.deepEqual(pages.map((page) => page.id), ['v1-cover', ...spreads.map((s) => s.id), 'v1-bm00', 'v1-bm03']);
+  assert.deepEqual(pages.map((page) => page.id), ['v1-c1-cover', 'v1-cover', 'v1-wide', 'v1-c2-cover', 'v1-return', 'v1-c2-back2']);
   assert.deepEqual(pages.filter((page) => !isMatter(page)), spreads, 'the drawn book is untouched');
-
   const cover = pages[0];
-  assert.ok(isMatter(cover) && cover.label === 'Cover' && cover.place === 'front');
-  // The spread manifest describes the 107 only, so a matter page is sized by
-  // the page assigned to it. A wrong size would resize the stage mid-book.
+  assert.ok(isMatter(cover) && cover.label === 'Cover' && cover.place === 'front' && cover.issue === 1);
+  // A matter page is sized by the page assigned to it, not by the spreads.
   assert.equal(cover.width, 1024);
   assert.equal(cover.height, 1536);
-  // Front matter leads into the first issue, back matter follows the last, so
-  // per-issue preloading always has a real issue to warm.
-  assert.equal(cover.issue, spreads[0].issue);
-  assert.equal(pages[pages.length - 1].issue, spreads[spreads.length - 1].issue);
+  assert.equal(pages[3].issue, 2, 'a chapter’s cover is that chapter’s');
+  assert.equal(pages[pages.length - 1].issue, 2);
+  assert.deepEqual(chapterOf(pages, 2).map((page) => page.id), ['v1-c2-cover', 'v1-return', 'v1-c2-back2']);
+  assert.deepEqual(chapterOpenings(pages).map(({ issue, opening }) => [issue, opening.id]), [[1, 'v1-c1-cover'], [2, 'v1-c2-cover']]);
 });
 
 test('a matter page resolves to the drawn spread it sits against', () => {
   const pages = buildReaderPages(spreads, filled);
-  // By identity: the fixture's first spread is also called v1-cover, and the
-  // point here is which page it resolves to, not which id it shares.
-  assert.equal(nearestSpread(pages, 'v1-cover'), spreads[0], 'the front leads into the first spread');
-  assert.equal(nearestSpread(pages, 'v1-bm00'), spreads[spreads.length - 1], 'the back follows the last spread');
+  assert.equal(nearestSpread(pages, 'v1-c1-cover'), spreads[0], 'a cover leads into its first spread');
+  assert.equal(nearestSpread(pages, 'v1-c2-cover'), spreads[2]);
+  assert.equal(nearestSpread(pages, 'v1-c2-back2'), spreads[2], 'a closing leaf follows its last spread');
   assert.equal(nearestSpread(pages, 'v1-wide')?.id, 'v1-wide');
   assert.equal(nearestSpread(pages, 'deleted-page'), undefined);
   assert.equal(nearestSpread(pages, null), undefined);
-  assert.equal(nearestSpread(pages, 'v1-bm03'), spreads[spreads.length - 1], 'a retired back page answers for the end of the volume');
 });
 
 test('shared links and bookmarks reach matter as well as spreads', () => {
   const pages = buildReaderPages(spreads, filled);
-  assert.equal(resolveSpread(pages, 'v1-bm03', null), 'v1-bm03');
-  assert.equal(resolveSpread(pages, null, 'v1-bm00'), 'v1-bm00');
-  assert.deepEqual(parseBookmarks('["v1-bm03","v1-wide"]', pages), ['v1-bm03', 'v1-wide']);
+  assert.equal(resolveSpread(pages, 'v1-c2-back2', null), 'v1-c2-back2');
+  assert.equal(resolveSpread(pages, null, 'v1-c2-cover'), 'v1-c2-cover');
+  assert.deepEqual(parseBookmarks('["v1-c2-back2","v1-wide"]', pages), ['v1-c2-back2', 'v1-wide']);
   // Matter that lost its artwork must not keep a saved place pointing at it.
-  assert.equal(resolveSpread(buildReaderPages(spreads, library({})), 'v1-bm03', 'v1-bm00'), 'v1-cover');
-  assert.deepEqual(parseBookmarks('["v1-bm03"]', buildReaderPages(spreads, library({}))), []);
+  assert.equal(resolveSpread(buildReaderPages(spreads, library({})), 'v1-c2-back2', 'v1-c2-cover'), 'v1-cover');
+  assert.deepEqual(parseBookmarks('["v1-c2-back2"]', buildReaderPages(spreads, library({}))), []);
 });
 
-test('an anchored page sits behind its own spread, or not at all', () => {
-  // The title and copyright spread is itself a drawn spread, so the contents
-  // that follows it in the book cannot be a block of pages before the book.
-  const opening: Spread[] = [{ id: 'v1-001', order: 1, issue: 1, width: 2560, height: 1920 }, ...spreads];
-  const pages = buildReaderPages(opening, library({ 'matter:v1-contents': 'ink-contents' }));
-  assert.deepEqual(pages.map((page) => page.id), ['v1-001', 'v1-contents', 'v1-cover', 'v1-wide', 'v1-return']);
-  assert.equal(nearestSpread(pages, 'v1-contents'), opening[0], 'it belongs to the spread it follows');
-  assert.equal(pages[1].issue, opening[0].issue);
-
-  // A build without the anchor drops the page rather than floating it to the
-  // front, where it would open the book on a contents for spreads it lacks.
-  assert.deepEqual(buildReaderPages(spreads, library({ 'matter:v1-contents': 'ink-contents' })), spreads);
+test('the contents opens chapter 1 after its leaf', () => {
+  const pages = buildReaderPages(spreads, library({ 'matter:v1-c1-cover': 'ink-cover', 'matter:v1-c1-leaf': 'ink-contents', 'matter:v1-contents': 'ink-contents' }));
+  assert.deepEqual(pages.map((page) => page.id), ['v1-c1-cover', 'v1-c1-leaf', 'v1-contents', 'v1-cover', 'v1-wide', 'v1-return']);
+  assert.equal(nearestSpread(pages, 'v1-contents'), spreads[0], 'it leads into the first spread');
 });
 
-test('the end of the volume sits before the epilogue when the book has one', () => {
-  const epilogue: Spread[] = [...spreads, { id: 'v1-143', order: 99, issue: 8, width: 2560, height: 1920 }];
-  const pages = buildReaderPages(epilogue, filled);
-  assert.deepEqual(pages.map((page) => page.id), ['v1-cover', ...spreads.map((s) => s.id), 'v1-bm00', 'v1-143', 'v1-bm03']);
-  assert.equal(nearestSpread(pages, 'v1-bm00'), spreads[spreads.length - 1], 'it still closes the last chapter');
-  // A build without the epilogue keeps it at the back (the matter tests above).
-  assert.equal(buildReaderPages(spreads, filled).find((page) => page.id === 'v1-bm00')?.before, undefined);
+test('the end of the volume sits before the epilogue, with chapter 8’s breaks where he put them', () => {
+  const eight: Spread[] = [
+    { id: 'v1-106', order: 1, issue: 8, width: 2560, height: 1920 },
+    { id: 'v1-143', order: 2, issue: 8, width: 2560, height: 1920 },
+    { id: 'v1-154', order: 3, issue: 8, width: 2560, height: 1920 },
+  ];
+  const all = Object.fromEntries(['v1-c8-cover', 'v1-c8-leaf', 'v1-bm00', 'v1-c8-break1', 'v1-c8-break2', 'v1-c8-back1', 'v1-c8-back2'].map((id) => [`matter:${id}`, 'ink-contents']));
+  const pages = buildReaderPages(eight, library(all));
+  assert.deepEqual(pages.map((page) => page.id),
+    ['v1-c8-cover', 'v1-c8-leaf', 'v1-106', 'v1-bm00', 'v1-c8-break1', 'v1-143', 'v1-154', 'v1-c8-break2', 'v1-c8-back1', 'v1-c8-back2']);
+  assert.equal(nearestSpread(pages, 'v1-bm00'), eight[0], 'it closes on the spread before it');
+  // A build without the epilogue keeps the end of the volume at the chapter's close.
+  assert.deepEqual(buildReaderPages([eight[0]], library(all)).map((page) => page.id),
+    ['v1-c8-cover', 'v1-c8-leaf', 'v1-106', 'v1-bm00', 'v1-c8-break1', 'v1-c8-back1', 'v1-c8-back2']);
 });
 
 test('page layout splits landscape spreads into two stops and leaves portrait pages whole', async () => {
@@ -388,4 +387,14 @@ test('a place, a bookmark or a link on a retired page opens on the page that too
   assert.equal(resolveSpread([...pages, { id: 'v1-bm03' }], null, 'v1-bm03'), 'v1-bm03');
   // The replacement must exist too, or the place falls back as before.
   assert.equal(resolveSpread([{ id: 'v1-080' }], null, 'v1-081'), 'v1-080');
+});
+
+test('the pages his final drop left out open where a reader would look for them', () => {
+  // December 6, 2026: the volume's own front opens chapter 1's cover, and a
+  // spread the drop left out opens on the spread before it in the old order.
+  const pages = ['v1-c1-cover', 'v1-002', 'v1-054', 'v1-057', 'v1-072', 'v1-079', 'v1-100', 'v1-137'].map((id) => ({ id }));
+  for (const [gone, now] of [['v1-cover', 'v1-c1-cover'], ['v1-fm01', 'v1-c1-cover'], ['v1-fm02', 'v1-c1-cover'], ['v1-001', 'v1-c1-cover'],
+    ['v1-083', 'v1-137'], ['v1-101', 'v1-100'], ['v1-123', 'v1-054'], ['v1-125', 'v1-057'], ['v1-131', 'v1-072'], ['v1-136', 'v1-079']]) {
+    assert.equal(resolveSpread(pages, gone, null), now, gone);
+  }
 });

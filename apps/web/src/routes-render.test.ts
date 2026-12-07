@@ -5,7 +5,8 @@
  * could reach staging before anyone saw it. This one builds the app with its
  * own Vite config once per wiki channel (test/build-app.ts): staging as the
  * preview builds it, with the reader's workshop switch on, and release as
- * production does. The brawler's cabinet is /play on both and the dice table
+ * production does, without Making Never Die Guy, whose address it replaces
+ * with About's. The brawler's cabinet is /play on both and the dice table
  * /play/table (cloud task 80, December 5, 2026). It then mounts Root, the tree main.tsx mounts, in jsdom
  * (test/dom.ts) once per address and viewport, with fixed seeds. A route fails
  * when anything throws: an error that reaches an error boundary, an uncaught
@@ -15,8 +16,8 @@
  * moment), shows NaN or undefined, or lands on the 404 page when it should
  * not; the reader fails when its page line is not the number the build
  * gave the spread; and a page fails when it lands without a title of its own
- * (`<page> · NEVER DIE GUY`, the reader's `NEVER DIE GUY · Volume 1`, or the
- * name alone on the home page; data/page-titles.ts).
+ * (a plain phrase with no separator in it, or the name alone on the home
+ * page; data/page-titles.ts).
  *
  * App builds its own BrowserRouter, so the test sets the window's URL before
  * each mount instead of wrapping App in a MemoryRouter (a router inside a
@@ -33,6 +34,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import type { ComponentType } from 'react';
 import type { Spread } from '../../../content/wiki/types';
 import { numberPages, type SnapshotSpread } from '../../../scripts/wiki/content.mjs';
+import { ownTitle } from './data/title-rule.ts';
 import { WIKI_MOVED } from './screens/wiki/moved.ts';
 import { browseGroups } from './screens/wiki/comic/groups.ts';
 import { appSource, routePaths, srcDir } from './test/route-table.ts';
@@ -81,10 +83,14 @@ function channelRoutes(dir: string) {
     const spread = book.find((s) => s.id === id);
     if (spread) opens.set(address, spread);
   }
-  return { examples, addresses, opens, pageCount: book.reduce((n, s) => n + s.pages, 0) };
+  // The reader counts a chapter's pages, from 1 in each (December 6, 2026).
+  const chapterPages = (spread: Spread) => book.filter((s) => s.issue === spread.issue).reduce((n, s) => n + s.pages, 0);
+  return { examples, addresses, opens, chapterPages };
 }
 
 const NOT_FOUND = new Set(['/404', '/no-such-page']);
+/** The creator's dev blog, which a production build does not carry until his next pass at it. */
+const MAKING = '/making-never-die-guy';
 
 /** App.tsx's Suspense fallbacks, RouteLoader and ReaderLoader, by their text. */
 const ROUTE_LOADERS = ['Loading', 'Opening Volume 1'];
@@ -95,7 +101,7 @@ const QUIET_MS = 50;
 const LIMIT_MS = 5000;
 
 /**
- * The reader's page line for a spread: "1–2 of 214" for a whole spread, or the
+ * The reader's page line for a spread: "1–2 of 60" for a whole spread, or the
  * one page showing when a phone splits it. Anything else, NaN included, fails.
  */
 function pageLine(spread: Spread, pageCount: number): RegExp {
@@ -126,6 +132,8 @@ test('every route renders', async (t) => {
   for (const channel of CHANNELS) {
     process.env.NDG_WIKI_CHANNEL = channel.name;
     process.env.VITE_WORKSHOP_ART = channel.preview ? '1' : '0';
+    // Making Never Die Guy is a preview's and staging's page until the creator's next pass (`__MAKING__`, vite.config.ts).
+    process.env.VITE_MAKING = channel.preview ? '1' : '0';
     builds.push({ ...channel, ...channelRoutes(channel.dir), rootUrl: await buildApp(channel.name) });
   }
   const built = performance.now();
@@ -176,7 +184,7 @@ test('every route renders', async (t) => {
   const consoleError = console.error;
   const lines: string[] = [];
   try {
-    for (const { name, viewports, rootUrl, addresses, opens, pageCount } of builds) {
+    for (const { name, preview, viewports, rootUrl, addresses, opens, chapterPages } of builds) {
       const { Root } = (await import(rootUrl)) as { Root: ComponentType };
       for (const viewport of viewports) for (const address of addresses) {
         await t.test(`${address} (${name}, ${viewport.name})`, async () => {
@@ -185,6 +193,7 @@ test('every route renders', async (t) => {
           browser.reset(address, viewport);
           // Cleared, so a page that sets no title cannot pass on the last one's.
           window.document.title = '';
+          const entries = window.history.length;
           const container = window.document.createElement('div');
           container.id = 'root';
           window.document.body.appendChild(container);
@@ -209,10 +218,23 @@ test('every route renders', async (t) => {
             assert.equal(container.querySelector('.MuiTouchRipple-root'), null, `${address} mounts a ripple`);
             assert.equal(text.includes(NOT_FOUND_TEXT), NOT_FOUND.has(address), `${address} landed on ${landed}${NOT_FOUND.has(address) ? ', not the 404 page' : ', the 404 page'}`);
             const home = window.location.pathname === '/' || window.location.pathname === '/home';
-            assert.match(window.document.title, home ? /^NEVER DIE GUY$/ : /^(?:.+ · NEVER DIE GUY|NEVER DIE GUY · Volume 1)$/,
+            assert.equal(ownTitle(window.document.title, home), true,
               `${address} landed on ${landed} without a title of its own (${JSON.stringify(window.document.title)})`);
+            // Making Never Die Guy is off production until the creator's next pass (December 6, 2026): a preview
+            // and staging open the page and About links to it; production replaces its address once with About's,
+            // so Back leaves the site's old link behind, and About's list does not offer it.
+            if (address === MAKING) {
+              assert.equal(window.location.pathname, preview ? MAKING : '/about', `${address} landed on ${landed} (${name})`);
+              assert.equal(text.includes('Making Never Die Guy'), preview, `${address} ${preview ? 'does not show' : 'shows'} the page (${name})`);
+              assert.equal(window.history.length, entries, `${address} added a history entry on its way to ${landed}`);
+            }
+            if (address === '/about') {
+              assert.equal(container.querySelector(`a[href="${MAKING}"]`) !== null, preview, `About ${preview ? 'has no' : 'has a'} link to ${MAKING} (${name})`);
+              assert.equal(text.includes('Making Never Die Guy'), preview, `About ${preview ? 'does not name' : 'names'} the page (${name})`);
+            }
             const spread = opens.get(address);
             if (spread) {
+              const pageCount = chapterPages(spread);
               const line = text.match(pageLine(spread, pageCount));
               assert.ok(line, `${address} does not show ${spread.id} as page ${spread.page} of ${pageCount}`);
               lines.push(`${name} ${address} (${viewport.name}): ${line[0]}`);

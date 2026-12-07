@@ -18,9 +18,12 @@ import { currentPageId } from './reader-state';
  * hosted origin the private library is empty and the committed hosted
  * manifest (`content/wiki/hosted-art.json`) is what fills the slots.
  *
- * The two blank pages in the handover, BM01 page break and BM06 blank back
- * cover, are deliberately not here. They are trim in a printed book and dead
- * turns in a reader.
+ * Since December 6, 2026 the book is read a chapter at a time, by the
+ * creator's word: each chapter is a booklet that opens on its own cover and
+ * property leaf and closes on two leaves of its own, and the volume read
+ * straight through is the print edition's. So matter belongs to a chapter.
+ * His final pages also carry chapter 8's two page breaks, which he put in that
+ * order ("this is the correct order and format").
  */
 
 export type MatterPlace = 'front' | 'back';
@@ -32,7 +35,10 @@ export interface MatterSpec {
   slot: string;
   /** What the contents list, the filmstrip, and the toolbar call this page. */
   label: string;
+  /** Opens or closes its chapter (or, with no chapter, the book). */
   place: MatterPlace;
+  /** The chapter the page opens or closes. Without one, front matter opens the first chapter and back matter closes the last. */
+  chapter?: number;
   /**
    * Sits directly after this drawn spread instead of before or after the whole
    * book. Front matter is not one block: the title and copyright spread is
@@ -63,23 +69,54 @@ export function isMatter(page: ReaderPage): page is MatterPage {
 }
 
 /**
- * In book order. The back matter follows the handover's own BM numbering,
- * which is the order the creator bound them in.
+ * In reading order within each chapter: the cover, the property leaf (and in
+ * chapter 1 the contents), the chapter's spreads, then the two closing leaves.
+ * Chapter 8 also carries the end of the volume and his two page breaks around
+ * the epilogue: 106, End of Volume 1, a break, the lunch (v1-143), the silent
+ * aftermath (v1-154), a break, as his drop of December 6, 2026 orders them.
+ *
+ * Every slot is written out, because prepare-workshop-art.mjs reads this file
+ * for `slot: 'matter:…'` to know which matter pages may be hosted.
+ * The volume's own front (v1-cover, v1-fm01, v1-fm02) and the back pages that
+ * were never drawn (v1-bm02 to v1-bm05) are retired (RETIRED_PAGES).
  */
 export const MATTER: MatterSpec[] = [
-  { id: 'v1-cover', slot: 'matter:v1-cover', label: 'Cover', place: 'front' },
-  { id: 'v1-fm01', slot: 'matter:v1-fm01', label: 'Property of HERO CORP', place: 'front' },
-  { id: 'v1-fm02', slot: 'matter:v1-fm02', label: 'Title page', place: 'front' },
-  // v1-001 is the title and copyright spread, so the contents follows it the
-  // way it does in the book rather than opening the reader.
-  { id: 'v1-contents', slot: 'matter:v1-contents', label: 'Contents', place: 'front', after: 'v1-001' },
-  // The epilogue (v1-143, his page 138) follows the end of the volume, as he
-  // numbered them on November 14, 2026.
-  { id: 'v1-bm00', slot: 'matter:v1-bm00', label: 'End of Volume 1', place: 'back', before: 'v1-143' },
-  { id: 'v1-bm02', slot: 'matter:v1-bm02', label: 'About the author', place: 'back', draft: true },
-  { id: 'v1-bm03', slot: 'matter:v1-bm03', label: 'Advertisements', place: 'back' },
-  { id: 'v1-bm04', slot: 'matter:v1-bm04', label: 'Advertisements', place: 'back' },
-  { id: 'v1-bm05', slot: 'matter:v1-bm05', label: 'Copyright', place: 'back', draft: true },
+  { id: 'v1-c1-cover', slot: 'matter:v1-c1-cover', label: 'Cover', place: 'front', chapter: 1 },
+  { id: 'v1-c1-leaf', slot: 'matter:v1-c1-leaf', label: 'Property of HERO CORP', place: 'front', chapter: 1 },
+  { id: 'v1-contents', slot: 'matter:v1-contents', label: 'Contents', place: 'front', chapter: 1 },
+  { id: 'v1-c1-back1', slot: 'matter:v1-c1-back1', label: 'Never Die Guy', place: 'back', chapter: 1 },
+  { id: 'v1-c1-back2', slot: 'matter:v1-c1-back2', label: 'Credits', place: 'back', chapter: 1 },
+  { id: 'v1-c2-cover', slot: 'matter:v1-c2-cover', label: 'Cover', place: 'front', chapter: 2 },
+  { id: 'v1-c2-leaf', slot: 'matter:v1-c2-leaf', label: 'Property of HERO CORP', place: 'front', chapter: 2 },
+  { id: 'v1-c2-back1', slot: 'matter:v1-c2-back1', label: 'Never Die Guy', place: 'back', chapter: 2 },
+  { id: 'v1-c2-back2', slot: 'matter:v1-c2-back2', label: 'Credits', place: 'back', chapter: 2 },
+  { id: 'v1-c3-cover', slot: 'matter:v1-c3-cover', label: 'Cover', place: 'front', chapter: 3 },
+  { id: 'v1-c3-leaf', slot: 'matter:v1-c3-leaf', label: 'Property of HERO CORP', place: 'front', chapter: 3 },
+  { id: 'v1-c3-back1', slot: 'matter:v1-c3-back1', label: 'Never Die Guy', place: 'back', chapter: 3 },
+  { id: 'v1-c3-back2', slot: 'matter:v1-c3-back2', label: 'Credits', place: 'back', chapter: 3 },
+  { id: 'v1-c4-cover', slot: 'matter:v1-c4-cover', label: 'Cover', place: 'front', chapter: 4 },
+  { id: 'v1-c4-leaf', slot: 'matter:v1-c4-leaf', label: 'Property of HERO CORP', place: 'front', chapter: 4 },
+  { id: 'v1-c4-back1', slot: 'matter:v1-c4-back1', label: 'Never Die Guy', place: 'back', chapter: 4 },
+  { id: 'v1-c4-back2', slot: 'matter:v1-c4-back2', label: 'Credits', place: 'back', chapter: 4 },
+  { id: 'v1-c5-cover', slot: 'matter:v1-c5-cover', label: 'Cover', place: 'front', chapter: 5 },
+  { id: 'v1-c5-leaf', slot: 'matter:v1-c5-leaf', label: 'Property of HERO CORP', place: 'front', chapter: 5 },
+  { id: 'v1-c5-back1', slot: 'matter:v1-c5-back1', label: 'Never Die Guy', place: 'back', chapter: 5 },
+  { id: 'v1-c5-back2', slot: 'matter:v1-c5-back2', label: 'Credits', place: 'back', chapter: 5 },
+  { id: 'v1-c6-cover', slot: 'matter:v1-c6-cover', label: 'Cover', place: 'front', chapter: 6 },
+  { id: 'v1-c6-leaf', slot: 'matter:v1-c6-leaf', label: 'Property of HERO CORP', place: 'front', chapter: 6 },
+  { id: 'v1-c6-back1', slot: 'matter:v1-c6-back1', label: 'Never Die Guy', place: 'back', chapter: 6 },
+  { id: 'v1-c6-back2', slot: 'matter:v1-c6-back2', label: 'Credits', place: 'back', chapter: 6 },
+  { id: 'v1-c7-cover', slot: 'matter:v1-c7-cover', label: 'Cover', place: 'front', chapter: 7 },
+  { id: 'v1-c7-leaf', slot: 'matter:v1-c7-leaf', label: 'Property of HERO CORP', place: 'front', chapter: 7 },
+  { id: 'v1-c7-back1', slot: 'matter:v1-c7-back1', label: 'Never Die Guy', place: 'back', chapter: 7 },
+  { id: 'v1-c7-back2', slot: 'matter:v1-c7-back2', label: 'Credits', place: 'back', chapter: 7 },
+  { id: 'v1-c8-cover', slot: 'matter:v1-c8-cover', label: 'Cover', place: 'front', chapter: 8 },
+  { id: 'v1-c8-leaf', slot: 'matter:v1-c8-leaf', label: 'Property of HERO CORP', place: 'front', chapter: 8 },
+  { id: 'v1-bm00', slot: 'matter:v1-bm00', label: 'End of Volume 1', place: 'back', chapter: 8, before: 'v1-143' },
+  { id: 'v1-c8-break1', slot: 'matter:v1-c8-break1', label: 'Page break', place: 'back', chapter: 8, before: 'v1-143' },
+  { id: 'v1-c8-break2', slot: 'matter:v1-c8-break2', label: 'Page break', place: 'back', chapter: 8, after: 'v1-154' },
+  { id: 'v1-c8-back1', slot: 'matter:v1-c8-back1', label: 'Never Die Guy', place: 'back', chapter: 8 },
+  { id: 'v1-c8-back2', slot: 'matter:v1-c8-back2', label: 'Credits', place: 'back', chapter: 8 },
 ];
 
 /**
@@ -104,10 +141,12 @@ export function buildReaderPages(
   if (!spreads.length) return [];
   const first = spreads[0];
   const last = spreads[spreads.length - 1];
+  const chapters = [...new Set(spreads.map((spread) => spread.issue))];
   const built = MATTER.flatMap((spec): MatterPage[] => {
     const art: MatterArtSize | undefined = inAppAssetFor(library, spec.slot) ?? hosted[spec.slot];
     const anchor = spec.after ? spreads.find((spread) => spread.id === spec.after) : undefined;
     if (!art || (spec.after && !anchor)) return [];
+    if (spec.chapter !== undefined && !chapters.includes(spec.chapter)) return [];
     const before = spec.before && spreads.some((spread) => spread.id === spec.before) ? spec.before : undefined;
     return [{
       ...spec,
@@ -116,21 +155,39 @@ export function buildReaderPages(
       order: 0,
       page: 0,
       pages: 1,
-      issue: anchor ? anchor.issue : spec.place === 'front' ? first.issue : last.issue,
+      issue: anchor ? anchor.issue : spec.chapter ?? (spec.place === 'front' ? first.issue : last.issue),
       width: art.width,
       height: art.height,
     }];
   });
-  const loose = (place: MatterPlace) => built.filter((page) => page.place === place && !page.after && !page.before);
-  return [
-    ...loose('front'),
-    ...spreads.flatMap((spread) => [
+  // Unanchored matter opens or closes its chapter.
+  const loose = (place: MatterPlace, issue: number) =>
+    built.filter((page) => page.place === place && !page.after && !page.before && page.issue === issue);
+  return chapters.flatMap((issue) => [
+    ...loose('front', issue),
+    ...spreads.filter((spread) => spread.issue === issue).flatMap((spread) => [
       ...built.filter((page) => page.before === spread.id),
       spread,
       ...built.filter((page) => page.after === spread.id),
     ]),
-    ...loose('back'),
-  ];
+    ...loose('back', issue),
+  ]);
+}
+
+/**
+ * One chapter's pages, in reading order: what the reader turns through. The
+ * book is read a chapter at a time since December 6, 2026; the volume straight
+ * through is the print edition's.
+ */
+export function chapterOf(pages: ReaderPage[], issue: number): ReaderPage[] {
+  return pages.filter((page) => page.issue === issue);
+}
+
+/** The chapters in reading order, each with the page it opens on (its cover when it has one). */
+export function chapterOpenings(pages: ReaderPage[]): { issue: number; opening: ReaderPage }[] {
+  const seen = new Map<number, ReaderPage>();
+  for (const page of pages) if (!seen.has(page.issue)) seen.set(page.issue, page);
+  return [...seen].map(([issue, opening]) => ({ issue, opening }));
 }
 
 export function matterPages(pages: ReaderPage[]): MatterPage[] {

@@ -75,7 +75,10 @@ export function ReaderLibrary({
   const filtered = (view === 'bookmarks' ? pages : spreads).filter(
     (page) => (view !== 'bookmarks' || bookmarks.includes(page.id)) && match(page)
   );
-  const matter = matterPages(pages).filter((page) => !queryText || match(page));
+  // The book is read a chapter at a time (December 6, 2026): the leaves listed
+  // are the open chapter's, and each chapter opens on its cover.
+  const chapter = pages.find((page) => page.id === active)?.issue;
+  const matter = matterPages(pages).filter((page) => page.issue === chapter && (!queryText || match(page)));
   const front = matter.filter((page) => page.place === 'front');
   const back = matter.filter((page) => page.place === 'back');
 
@@ -147,12 +150,14 @@ export function ReaderLibrary({
                 const issueSpreads = spreads.filter((s) => s.issue === issue.issue);
                 const first = issueSpreads[0];
                 if (!first) return null;
-                const isCurrent = issueSpreads.some((s) => s.id === active);
+                const last = issueSpreads[issueSpreads.length - 1];
+                const opening = pages.find((page) => page.issue === issue.issue) ?? first;
+                const isCurrent = issue.issue === chapter;
                 return (
                   <li key={issue.id}>
                     <button
                       type="button"
-                      onClick={() => chooseIssue(first.id)}
+                      onClick={() => chooseIssue(opening.id)}
                       aria-current={isCurrent ? 'location' : undefined}
                     >
                       <span className="book-contents__number">
@@ -161,7 +166,7 @@ export function ReaderLibrary({
                       <span className="book-contents__name">
                         <strong>{issue.name}</strong>
                         <small>
-                          {first.order}–{issueSpreads[issueSpreads.length - 1].order}
+                          Pages {first.page}–{last.page + last.pages - 1}
                         </small>
                       </span>
                       {isCurrent && <span className="book-current-label">Reading</span>}

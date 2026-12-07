@@ -41,7 +41,7 @@
 
 .bones-guide article {
   padding-top: clamp(1.5rem, 4vw, 3.25rem);
-  font-size: 1.0625rem;
+  font-size: 1.1875rem;
   line-height: 1.65;
   overflow-wrap: break-word;
 }
@@ -71,13 +71,18 @@
   border-radius: .5rem;
 }
 
-.bones-guide-table table { width: 100%; border-collapse: collapse; text-align: start; font-size: .9375rem; line-height: 1.5; }
+.bones-guide-table table { width: 100%; border-collapse: collapse; text-align: start; font-size: 1rem; line-height: 1.5; }
 .bones-guide-table :is(th, td) { padding: .75rem clamp(.625rem, 2vw, 1rem); vertical-align: top; text-align: start; }
 .bones-guide-table th { font-weight: 600; background: var(--guide-panel); }
 .bones-guide-table td { border-top: 1px solid var(--guide-border); color: var(--guide-secondary); }
 .bones-guide-table td:first-child { width: 33%; }
 .bones-guide-table .bones-guide-wide-table { min-width: 34rem; }
 .bones-guide-wide-table td:first-child { width: auto; }
+
+@media (max-width: 600px) {
+  .bones-guide article { font-size: 1.0625rem; }
+  .bones-guide-table table { font-size: .9375rem; }
+}
 
 @media (max-width: 440px) {
   .bones-guide-tools select { width: 8.5rem; }

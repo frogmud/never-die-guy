@@ -9,14 +9,15 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 
 export const HOSTED_SLOT = /^(reader|matter):v1-[a-z0-9-]+$/;
-export const IMAGE_MAX = 2048;
+// 2560 since December 6, 2026, by the creator's word ("2560 wide everywhere"), with his final pages.
+export const IMAGE_MAX = 2560;
 export const THUMB_MAX = 480;
 
 export const sha256 = file => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 export const identify = file => execFileSync('magick', ['identify', '-format', '%w %h', file], { encoding: 'utf8' }).split(' ').map(Number);
 
 /**
- * The page and its thumbnail. `2048x2048>` only shrinks: a page already
+ * The page and its thumbnail. `2560x2560>` only shrinks: a page already
  * smaller than that keeps its size. Returns the fields the manifest records.
  */
 export function encodePage(source, image, thumbnail, { imageMax = IMAGE_MAX, thumbMax = THUMB_MAX } = {}) {

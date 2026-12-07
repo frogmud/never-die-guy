@@ -131,7 +131,12 @@ const Terms = lazy(() => import('./screens/legal/Terms').then(m => ({ default: m
 const Privacy = lazy(() => import('./screens/legal/Privacy').then(m => ({ default: m.Privacy })));
 const AboutUs = lazy(() => import('./screens/legal/AboutUs').then(m => ({ default: m.AboutUs })));
 const Credits = lazy(() => import('./screens/legal/Credits').then(m => ({ default: m.Credits })));
-const MakingNeverDieGuy = lazy(() => import('./screens/archive/MakingNeverDieGuy').then(m => ({ default: m.MakingNeverDieGuy })));
+// Off production until the creator's next pass (December 6, 2026; `__MAKING__`
+// in vite.config.ts): a production build carries no file of the page, and its
+// route below replaces once to /about.
+const MakingNeverDieGuy = __MAKING__
+  ? lazy(() => import('./screens/archive/MakingNeverDieGuy').then(m => ({ default: m.MakingNeverDieGuy })))
+  : null;
 
 /**
  * A wiki route that moved: the live route, with the section and the shared
@@ -236,7 +241,7 @@ function App() {
           <Route path="/privacy" element={<Suspense fallback={<RouteLoader />}><Privacy /></Suspense>} />
           <Route path="/about" element={<Suspense fallback={<RouteLoader />}><AboutUs /></Suspense>} />
           <Route path="/credits" element={<Suspense fallback={<RouteLoader />}><Credits /></Suspense>} />
-          <Route path="/making-never-die-guy" element={<Suspense fallback={<RouteLoader />}><MakingNeverDieGuy /></Suspense>} />
+          <Route path="/making-never-die-guy" element={MakingNeverDieGuy ? <Suspense fallback={<RouteLoader />}><MakingNeverDieGuy /></Suspense> : <Navigate to="/about" replace />} />
 
 
           {/* Errors */}

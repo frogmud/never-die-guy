@@ -6,8 +6,8 @@
  * face and does not work small, so it appears at Display 2 (20px) and up
  * only. No all-caps sans, no all-caps mono. Labels are sentence case
  * Caption or Body 2 in the UI face; live numbers are the mono face. Families
- * come from tokens.fonts (the licensed kit since September 24, 2026); the
- * pixel presets ask for 700, NeueBit's one cut.
+ * come from tokens.fonts (the company's own faces, the NDG suite, since
+ * November 21, 2026); the pixel presets ask for 700, NDG Pixel's one cut.
  *
  * NEVER DIE GUY
  */

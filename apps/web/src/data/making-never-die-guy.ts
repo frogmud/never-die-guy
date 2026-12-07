@@ -10,8 +10,10 @@ import { beforeArchiveUrl } from './before-archive';
  * Guy (`/assets/before/`, with its thumb) or a reader slot, read through the
  * hosted-art manifest so it carries its version. Nothing here is new art.
  *
- * This page is public and ships to production: it names no build the public
- * export leaves out, and nothing of the battle.
+ * This page is public: it names no build the public export leaves out, and
+ * nothing of the battle. It is off production builds until the creator's
+ * next pass at it (December 6, 2026; `__MAKING__` in vite.config.ts), and on
+ * previews and staging meanwhile.
  */
 
 /** A run of a paragraph: plain text, a link inside the site, or a link out. */
@@ -51,7 +53,8 @@ export const ERAS: Era[] = [
           ["One reason I liked making this in AI chats is that I got to keep the part where I changed my mind. I can look up the week the dice were meteors. I can pull up the day I got the browser game working. Yesterday's lettering notes can tell me how many copies of \"ONE SECOND\" are hiding in a spread. I'd have remembered all three of those things wrong by now."],
           ['I wanted somewhere to put that stuff before I open the doors.'],
         ],
-        figures: [{ kind: 'reader', slot: 'matter:v1-cover', caption: 'The Volume 1 cover', alt: 'The cover of Never Die Guy, Volume 1' }],
+        // The volume's own cover left the reader on December 6, 2026, when each chapter began opening on its own: this is chapter 1's.
+        figures: [{ kind: 'reader', slot: 'matter:v1-c1-cover', caption: 'The cover of chapter 1, Supply Drop', alt: 'The cover of Never Die Guy, chapter 1, Supply Drop' }],
       },
       {
         id: 'a-book-i-can-put-on-my-phone',
@@ -67,7 +70,7 @@ export const ERAS: Era[] = [
         title: 'Two copies of ONE SECOND',
         date: 'November 2026',
         paragraphs: [
-          ["Spread 018 has \"ONE SECOND\" in it twice. Same words, one set at 66 points, one at 120. On 027 there are two settings of \"LET'S JUST GET PAID FIRST.\" One takes two lines. The other takes five. The lettering has gone from Figma to PSD to Procreate, where I am now, and a working file picks something up on every trip. You try a second reading, and some version of the first one sticks around."],
+          ["Spread 018 has \"ONE SECOND\" in it twice. Same words, one set at 66 points, one at 120. On 027 there are two settings of \"LET'S JUST GET PAID FIRST.\" One takes two lines. The other takes five. The lettering went from Figma to PSD to Procreate, where I am now. Both versions made the trip."],
           ['My favorite note from this pass is on "PEOPLE LIVE EVERYWHERE." It had broken across lines in the middle of EVERYWHERE. There\'s enough air for a pause after LIVE. Widening a box by one word would let that line land the way it sounds.'],
         ],
       },
@@ -86,16 +89,16 @@ export const ERAS: Era[] = [
         date: 'November 2026',
         paragraphs: [
           ["I have a script I can put beside the drawings now. It opens with Keith killing time on a roof while Mr. Kevin works the receiver. A few pages later they're arguing about whether their work badges are bootleg jewelry. I like that this is how you meet them."],
-          ['The eight issue titles are Supply Drop, Vacation, Stitch Up Girl, Throw Bones, You All Come Cheap, Service Time, People Live Everywhere and Oy. The script gives the spread number from the lettering file and the page number a reader will see. A cue by itself means the drawing has the floor. After all the writing it took to get here, some of my favorite instructions are the quiet ones.'],
+          ["The eight issue titles are Supply Drop, Vacation, Stitch Up Girl, Throw Bones, You All Come Cheap, Service Time, People Live Everywhere and Oy. The script gives the spread number from the lettering file and the page number a reader will see. Some spreads just get a cue. No dialogue."],
         ],
       },
       {
         id: 'of-course-it-was-the-waterfront',
-        title: 'Of course it was the waterfront',
+        title: 'The waterfront spread',
         date: 'November 2026',
         paragraphs: [
-          ['I asked for a mockup of the book open to a few spreads, using the actual art. One of the spreads that came back was the waterfront. Of course it was. Nefertiti Jenkins drew that waterfront, and her credit is in the front matter. One reason to make a mockup with the real pages is to see whose work catches your eye from across the room.'],
-          ["Around the same time I was making full-page ads for things HERO CORP might sell. The alarm clock had a specific rule. Make the clock look like a photographed product. Put the drawing of Never Die Guy on its face. That's how the company gets him onto somebody's nightstand."],
+          ["I asked for mockups of the book lying open to a few different spreads. One showed Nefertiti Jenkins's drawing of the Point Pleasant waterfront. She's credited in the front matter."],
+          ["I was also making a full-page ad for a HERO CORP alarm clock. I wanted the clock to look like a product photo, with Never Die Guy drawn on its face."],
         ],
       },
       {
@@ -103,8 +106,8 @@ export const ERAS: Era[] = [
         title: 'Thirty-nine spreads go back in',
         date: 'October 2026',
         paragraphs: [
-          ['A batch of 39 newly inked spreads went into a test copy of the reader. I could open it on my phone and flip through them beside the older pages. Six characters also got new pictures for the wiki, all cut from the redrawn sheets. One drawing had to work as a portrait, a headshot and a wide crop.'],
-          ['This is where keeping a test copy of the book paid off. I could put a revised page back in its place and read the page turn. A good drawing in a folder only answers half the question.'],
+          ["I put 39 newly inked spreads into a test copy of the reader. On my phone I could turn from an older page straight to one I'd just inked."],
+          ["Six characters also got new wiki pictures, all cut from the redrawn sheets. Each drawing had to work as a portrait, a headshot and a wide crop."],
         ],
       },
       {
@@ -113,7 +116,7 @@ export const ERAS: Era[] = [
         date: 'October 2026',
         paragraphs: [
           ['November 3 had been the target. In September I could give you a page count, a lettering count and the number of crowds I still had to draw. None of those numbers told me whether the book was ready.'],
-          ["I filed the trademark extension I'd been considering and gave the art the time. One thing I like about having the old deadline written down is that you can see what happened after it. On November 13 I was still figuring out how a HERO CORP alarm clock ought to look. On November 21 I was measuring a speech balloon."],
+          ["I filed the trademark extension I'd been considering. On November 13 I was still figuring out how a HERO CORP alarm clock ought to look. On November 21 I was measuring a speech balloon."],
         ],
       },
       {
@@ -140,7 +143,7 @@ export const ERAS: Era[] = [
         date: 'September 2026',
         paragraphs: [
           ["For months the game sent you through rooms, shops, encounters and bosses. On September 19 the Play button started taking you to a felt table. Three dice. Five rounds each. Bank what you've got, or press and try to beat the roll you're holding. You can play the house or pass the screen to somebody beside you."],
-          ["There's a pull request where the nine-room version comes out. Its settings panel survives because the table still needs it. I love that detail. And on the same day the comic reader learned to split a landscape spread into a left page and a right page. If you want to know when the project changed shape, those two changes merged less than two minutes apart."],
+          ["The pull request that took out the nine rooms left the settings panel in. The dice table still needed it. The comic reader got left and right pages that day too. The two changes merged less than two minutes apart."],
         ],
       },
       {
@@ -176,7 +179,7 @@ export const ERAS: Era[] = [
         date: 'July 2026',
         paragraphs: [
           ["An experiment called Eternal Days let characters live through a simulated week. The next week could pick up their money, debts, moods and records where they'd left them. Each run wrote out a little chronological account you could sit and read."],
-          ["At one point the dialogue generator had gone quiet. The runs kept going. A model setting had stopped working, and the errors weren't showing up. Once that was fixed, the July check recovered 137 dialogue entries for 12 characters. The game could draw on lines prepared ahead of time. Somewhere in the making of this dev blog there is, of course, another blog being written by my pretend people."],
+          ["At one point the dialogue generator went quiet. The runs kept going. A model setting had stopped working, and the errors weren't showing up. Once that was fixed, the July check recovered 137 dialogue entries for 12 characters. The game could use those lines later."],
         ],
       },
       {

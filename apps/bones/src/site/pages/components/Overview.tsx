@@ -66,7 +66,7 @@ export function Overview() {
                           <ArrowIcon aria-hidden sx={{ fontSize: 18, color: tokens.colors.text.disabled }} />
                         </Box>
                       </Typography>
-                      <Typography sx={{ fontSize: '0.9375rem', lineHeight: 1.65, color: tokens.colors.text.secondary }}>{c.summary}</Typography>
+                      <Typography sx={{ fontSize: { xs: '0.9375rem', sm: '1rem' }, lineHeight: 1.65, color: tokens.colors.text.secondary }}>{c.summary}</Typography>
                     </BaseCard>
                   </Box>
                 ))}
@@ -83,7 +83,7 @@ export function Overview() {
               <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, display: 'flex', flexDirection: 'column', gap: 1.5, maxWidth: '65ch' }}>
                 {FIGMA_ONLY.map((f) => (
                   <Box component="li" key={f.name}>
-                    <Typography component="span" sx={{ fontWeight: 600, fontSize: '0.9375rem' }}>{f.name}. </Typography>
+                    <Typography component="span" sx={{ fontWeight: 600, fontSize: { xs: '0.9375rem', sm: '1rem' } }}>{f.name}. </Typography>
                     <Body sx={{ display: 'inline' }}>{f.why}</Body>
                   </Box>
                 ))}

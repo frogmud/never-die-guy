@@ -220,8 +220,23 @@ export function sideIn(sequence: Stop[], id: string, remembered: Side | undefine
  * pages, the end of the volume. An id the book has wins over this map, so a
  * back page that is drawn again is itself. 107, the last spread, was nixed
  * on November 13, 2026 and opens on the spread before it.
+ *
+ * His final pages of December 6, 2026 read a chapter at a time: the volume's
+ * own front (its cover, the two leaves, the title spread 001) opens chapter 1's
+ * cover now, and each spread the drop left out opens on the spread that came
+ * before it in the old reading order.
  */
 export const RETIRED_PAGES: Readonly<Record<string, string>> = {
+  'v1-cover': 'v1-c1-cover',
+  'v1-fm01': 'v1-c1-cover',
+  'v1-fm02': 'v1-c1-cover',
+  'v1-001': 'v1-c1-cover',
+  'v1-083': 'v1-137',
+  'v1-101': 'v1-100',
+  'v1-123': 'v1-054',
+  'v1-125': 'v1-057',
+  'v1-131': 'v1-072',
+  'v1-136': 'v1-079',
   'v1-081': 'v1-082',
   'v1-089': 'v1-090',
   'v1-107': 'v1-106',

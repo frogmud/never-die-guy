@@ -68,16 +68,6 @@ test("CMS headshots and infobox images are independent and preserve category ide
   assert.equal(artworkFor(restored, "travelers", "stitch-up-girl", "thumbnail"), p.assets[0].image);
   assert.match(artworkFor(restored, "travelers", "stitch-up-girl", "portrait")!, /-portrait\.webp$/);
 });
-// Articles with no lead yet. They render the placeholder until art lands, so they
-// are listed here rather than weakening the check for every other article. Remove
-// an entry when its art lands.
-const pendingArt = new Set<string>([
-  // Empty from November 16, 2026 (the issue covers, the comic panels and the last four place
-  // studies were in) until December 4, 2026, when Hell got its own article. No drawing of his
-  // shows Hell itself: the gate study shows the filing site on Earth and may not stand for it
-  // (docs/handoff/2026-12-03-diepedia-print-canon-refresh.md).
-  "places:hell",
-]);
 // The spreads the creator has marked finished. A wiki picture cut from the comic
 // comes only from these (creator, October 23, 2026); a panel from any other spread
 // shows the placeholder naming its pages.
@@ -90,10 +80,6 @@ test("every selected article has available browsing and infobox art; gallery des
   };
   for (const a of articles) {
     const art = articleArt(a.category, a.id);
-    if (pendingArt.has(`${a.category}:${a.id}`)) {
-      assert.equal(art, undefined, `${a.category}:${a.id} has art now; drop it from pendingArt`);
-      continue;
-    }
     available(art?.thumbnail);
     available(art?.portrait);
     if (art && "wide" in art && art.wide) available(art.wide);

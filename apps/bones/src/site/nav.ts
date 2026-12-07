@@ -90,8 +90,6 @@ export const PATTERNS = REGISTRY.filter((c) => c.source === 'app');
 export const FIGMA_ONLY: { name: string; why: string }[] = [
   { name: 'Item Card', why: "Drawn for the battle's shop shelf. Retired with the battle: nothing in the app draws it." },
   { name: 'Full Art Card', why: "Drawn for the battle's draft card. Retired with the battle: nothing in the app draws it." },
-  { name: 'Game Dialogue', why: 'Retired: nothing in the app draws it.' },
-  { name: 'NPC Dialog', why: 'Retired: nothing in the app draws it.' },
   { name: 'Item Sprites / Pickups', why: 'Raw sprites, kept in the file; not part of the public reference yet.' },
   { name: 'Item Sprites / Items', why: 'Raw sprites, kept in the file; not part of the public reference yet.' },
   { name: 'Item Sprites / Weapons', why: 'Raw sprites, kept in the file; not part of the public reference yet.' },
@@ -161,15 +159,25 @@ const bare = (pathname: string) => pathname.replace(/\/+$/, '') || '/';
 /** A page's own address, for its canonical link. */
 export const canonicalFor = (pathname: string) => (bare(pathname) === '/' ? ORIGIN : `${ORIGIN}${bare(pathname)}`);
 
-/** A page's document title: its name, then the site's. An index page takes its group's name. */
+/** The site's name, and the home page's whole title. */
+const SITE = 'BONES';
+
+/**
+ * A page's document title: its name and where it is, in plain words with no
+ * separator between them (the creator's word, December 6, 2026). An index
+ * page takes its group's name, and a name that already says BONES stands as
+ * it is.
+ */
 export function titleFor(pathname: string): string {
   const path = bare(pathname);
-  if (path === '/') return 'BONES';
+  if (path === '/') return SITE;
   for (const g of NAV) {
     const item = g.items.find((i) => i.to === path);
-    if (item) return `${item.label === 'Overview' ? g.title : item.label} · BONES`;
+    if (!item) continue;
+    const name = item.label === 'Overview' ? g.title : item.label;
+    return name.includes(SITE) ? name : `${name} in ${SITE}`;
   }
-  return 'BONES';
+  return SITE;
 }
 
 /** Metadata shared by the built guide entry point and client-side navigation. */

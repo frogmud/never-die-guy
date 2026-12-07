@@ -20,7 +20,7 @@ function Column({ kind, items }: { kind: 'do' | 'dont'; items: string[] }) {
   const Icon = kind === 'do' ? DoIcon : DontIcon;
   return (
     <BaseCard sx={{ height: '100%' }}>
-      <Typography component="h3" sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2, fontSize: '0.9375rem', fontWeight: 600, color }}>
+      <Typography component="h3" sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2, fontSize: { xs: '0.9375rem', sm: '1rem' }, fontWeight: 600, color }}>
         <Icon aria-hidden sx={{ fontSize: 18 }} />
         {kind === 'do' ? 'Do' : "Don't"}
       </Typography>

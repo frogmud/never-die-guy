@@ -133,7 +133,7 @@ function HeroBanner() {
             <Typography
               sx={{
                 fontFamily: tokens.fonts.primary,
-                fontSize: { xs: '1.0625rem', md: '1.25rem' },
+                fontSize: { xs: '1.0625rem', md: '1.375rem' },
                 lineHeight: 1.6,
                 color: palette.heroTextSecondary,
                 maxWidth: 560,

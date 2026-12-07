@@ -10,8 +10,8 @@ import ViewListIcon from '@mui/icons-material/ViewListSharp';
 import GridViewIcon from '@mui/icons-material/GridViewSharp';
 import content from 'virtual:ndg-reader';
 import inApp from 'virtual:ndg-in-app';
-import type { ReaderIssue, Spread } from '../../../../../../content/wiki/types';
-import { buildReaderPages, isMatter, nearestSpread } from './reader-matter';
+import type { ReaderIssue } from '../../../../../../content/wiki/types';
+import { buildReaderPages, chapterOpenings, isMatter, nearestSpread, type ReaderPage } from './reader-matter';
 import { POSITION_KEY, SIDE_KEY, pageLabel, parseSide } from './reader-state';
 import { statusFor } from './shelf-status';
 import { hostedArt } from '../../../../../../content/wiki/hosted-art';
@@ -47,7 +47,8 @@ function stored(key: string) {
 }
 
 /**
- * An issue cover, from the artwork selected for its wiki article.
+ * An issue cover: the chapter's own cover page since December 6, 2026, when
+ * each chapter opens on it, else the artwork selected for its wiki article.
  *
  * These are real 2:3 covers, not spreads, so they do not go through
  * ReaderArtwork - that frame is spread-shaped and labels itself with a spread
@@ -96,24 +97,29 @@ export function ComicShelf() {
   // The issue guides, in issue order already.
   const issues = content.issues;
 
-  /**
-   * One entry per issue that actually has spreads. `first` is where the card
-   * opens to; the cover art itself comes from the issue's wiki article, which
-   * is where the CMS selection already lives.
-   */
-  const shelf = useMemo(
-    () =>
-      issues
-        .map((issue) => {
-          const spreads = content.spreads.filter((s) => s.issue === issue.issue);
-          return { issue, spreads, first: spreads[0] };
-        })
-        .filter((entry) => entry.first),
-    [issues]
-  );
   // The reader's own sequence, matter included, so opening an issue warms the
   // same pages the reader keeps hot once it lands.
   const pages = useMemo(() => buildReaderPages(content.spreads, inApp, hostedArt.slots), []);
+  /**
+   * One entry per issue that actually has spreads. `first` is where the card
+   * opens to: the chapter's cover, where each chapter is read from since
+   * December 6, 2026, or its first spread when it has no cover.
+   */
+  const shelf = useMemo(() => {
+    const openings = new Map(chapterOpenings(pages).map(({ issue, opening }) => [issue, opening]));
+    return issues
+      .map((issue) => {
+        const spreads = content.spreads.filter((s) => s.issue === issue.issue);
+        const first: ReaderPage | undefined = openings.get(issue.issue ?? 0) ?? spreads[0];
+        return { issue, spreads, first };
+      })
+      .filter((entry) => entry.spreads.length && entry.first);
+  }, [issues, pages]);
+  /** The chapter's cover page as a thumbnail, else the wiki article's cover. */
+  const coverOf = (issue: ReaderIssue) => {
+    const page = pages.find((p) => p.issue === issue.issue && isMatter(p) && p.slot.endsWith('-cover'));
+    return (page && isMatter(page) && matterArtFor(artwork.project, page.slot, true)) || coverFor(artwork.project, issue.issue, issue.id);
+  };
   const images = useMemo(
     () => new Map(pages.map((page) => [page.id, isMatter(page) ? matterArtFor(artwork.project, page.slot) : readerArtFor(artwork.project, page.id)])),
     [artwork.project, pages]
@@ -144,7 +150,7 @@ export function ComicShelf() {
   }, [images]);
 
   const open = useCallback(async (spreadId: string) => {
-    const spread = content.spreads.find((candidate) => candidate.id === spreadId);
+    const spread = pages.find((candidate) => candidate.id === spreadId);
     if (!spread || opening) return;
     // A failed warm (a rejected route chunk, most likely) stays on the shelf:
     // navigating anyway would land on a reader that cannot render.
@@ -153,7 +159,7 @@ export function ComicShelf() {
     } else {
       setNotice('The issue could not be opened. Check your connection and try again.');
     }
-  }, [navigate, opening, prepare, warmStart]);
+  }, [navigate, opening, pages, prepare, warmStart]);
 
   /*
     Per-issue menu. The actions mirror what the reader toolbar already does -
@@ -161,12 +167,12 @@ export function ComicShelf() {
     inventing shelf features. There is no account and no store on this site, so
     there is nothing here to collect, rate, or buy.
   */
-  const [menu, setMenu] = useState<{ anchor: HTMLElement; issue: ReaderIssue; first: Spread } | null>(
+  const [menu, setMenu] = useState<{ anchor: HTMLElement; issue: ReaderIssue; first: ReaderPage } | null>(
     null
   );
   const closeMenu = () => setMenu(null);
 
-  async function copyIssueLink(first: Spread) {
+  async function copyIssueLink(first: ReaderPage) {
     const url = new URL(window.location.href);
     url.pathname = '/read';
     url.searchParams.set('spread', first.id);
@@ -225,7 +231,7 @@ export function ComicShelf() {
             {resumeIssue && (
               <Cover
                 article={resumeIssue}
-                src={coverFor(artwork.project, resumeIssue.issue, resumeIssue.id)}
+                src={coverOf(resumeIssue)}
               />
             )}
           </div>
@@ -243,7 +249,7 @@ export function ComicShelf() {
           const cover = (
             <Cover
               article={issue}
-              src={coverFor(artwork.project, issue.issue, issue.id)}
+              src={coverOf(issue)}
             />
           );
           // Where the menu would hold Read from the start alone, the card is that already.

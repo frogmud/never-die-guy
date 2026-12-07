@@ -46,6 +46,7 @@ import { answerFor } from './install/answers.ts';
 import { WORKER_FILE } from './install/plugin.ts';
 import { MANIFEST_PATH, TOUCH_ICON } from './install/manifest.ts';
 import { readWorkshopManifest, workshopFiles } from '../../../scripts/wiki/workshop-art.mjs';
+import { MAKING_INTRO } from './data/making-never-die-guy.ts';
 
 const webRoot = join(srcDir, '..');
 const repoRoot = join(webRoot, '../..');
@@ -67,6 +68,8 @@ async function buildOnce(preview: boolean): Promise<Built> {
   process.env.VITE_VACATION = '0';
   // The reader's workshop edition is the one switch between the two: previews carry it, production never does.
   process.env.VITE_WORKSHOP_ART = preview ? '1' : '0';
+  // And Making Never Die Guy is the other, until the creator's next pass at it (`__MAKING__`, vite.config.ts).
+  process.env.VITE_MAKING = preview ? '1' : '0';
   // The hosting build's default channel; the staging snapshot only adds articles to the lazy wiki chunks.
   delete process.env.NDG_WIKI_CHANNEL;
   const result = await build({
@@ -122,14 +125,18 @@ const BUDGET_KB = {
   entry: 165,
   routes: {
     // The shelf sat at 28.0 of 28 on November 14, 2026; the book's page manifest rides in its closure and grows with every page (the epilogue made it 139 spreads). The wiki art ledger rides there too: the superpowers follow-up made it 29.1 of 29 on November 18, 2026.
-    'screens/wiki/comic/ComicShelf.tsx': 30,
+    // December 6, 2026: his final pages brought 36 matter pages (a cover and three leaves a chapter) and four more spreads into that manifest, and the shelf opens each chapter at its cover: 30.3 of 30. Raised by a kilobyte.
+    // The same day the wiki was promoted, and the production build's shelf carries the eight issue guides' names and lead lines: 31.2 of 31. Raised by a kilobyte.
+    'screens/wiki/comic/ComicShelf.tsx': 32,
     // The workshop edition's slim manifest (about 7 kB gz, previews only) and the subject ledger's full tier ride in the reader's closure since October 10.
     'screens/wiki/comic/ComicReader.tsx': 58,
-    'screens/wiki/WikiIndex.tsx': 74,
+    // The wiki was promoted on December 6, 2026, and this build is production's: the index carries the search index of all 49 articles, where it had carried an empty wiki's. 60.1 before, 95.6 with the wiki, which is what staging has served all along. That figure plus a tenth.
+    'screens/wiki/WikiIndex.tsx': 105,
     // The article sat at 38.0 of 38 on November 14, 2026 (the wiki's content had grown into the tenth); the citation sheet's history entry made it 38.2. Reset to that day's figure plus a tenth.
     // It sat at 42.0 of 42 again on November 18, 2026; the picture table made it 42.8. Reset the same way.
     // It sat at 42.0 of 42 on November 18, 2026 (the wiki's content again); the lead picture's size on its element was the last few bytes (43 on its own branch; the picture tables' 47 covers both).
-    'screens/wiki/WikiEntity.tsx': 47,
+    // The promotion of December 6, 2026 again: an article's route carries the wiki's content, which production had none of. 45.1 before, 80.6 with the 49 articles. That figure plus a tenth.
+    'screens/wiki/WikiEntity.tsx': 89,
     // Both machines dropped the Tooltip and Popper from their own download on November 19, 2026 (the money pile's, 11.4 kB gz: it arrives at idle now, `LateTooltip`). 37.4 and 59.7 that day, plus a tenth.
     // The table sat at 42,893 bytes of 43,008 on December 4, 2026. The arcade floor's cabinets moved out of `ArcadeFloor.tsx` into `cabinet-cells.ts` that day, so a second build draws the same cells: a cell names its ink and the component looks the colour up, which costs 131 bytes and put the table 16 over. One step up, for that.
     // The floor left the table's start screen on December 5, 2026, with the battle's links and the coupon's line (which had carried the store's catalog in): 39.2 that day, and that figure plus a tenth is the same 43.
@@ -331,6 +338,24 @@ test('a production build carries nothing of the workshop edition', async () => {
   for (const chunk of built.chunks.values()) {
     assert.ok(!chunk.code.includes('comic/workshop') && !chunk.code.includes('Workshop art'), `${short(chunk.fileName)} carries the workshop edition`);
   }
+});
+
+test('a production build carries nothing of Making Never Die Guy but its address, and a preview carries the page', async () => {
+  // Off production until the creator's next pass (December 6, 2026): the page, its words and About's line for it
+  // are a preview's and staging's. The address stays in the route table, where it replaces once to /about.
+  const making = (id: string) => id.includes('/screens/archive/') || id.includes('/data/making-never-die-guy.');
+  const words = [MAKING_INTRO, 'how this version got made'];
+  const production = await buildApp(false);
+  assert.deepEqual(modulesOf(production, production.chunks.keys()).filter(making).map((id) => id.replace(repoRoot + '/', '')), [], 'the production build has the page in it');
+  for (const chunk of production.chunks.values()) {
+    for (const text of words) assert.ok(!chunk.code.includes(text), `${short(chunk.fileName)} carries the page's words in production: "${text}"`);
+  }
+  assert.ok(production.entry.code.includes('/making-never-die-guy'), 'the production build no longer answers the page\'s address');
+  const preview = await buildApp(true);
+  const page = routeChunk(preview, 'screens/archive/MakingNeverDieGuy.tsx');
+  assert.ok(preview.entry.dynamicImports.includes(page.fileName), 'the page is not lazy-loaded on a preview');
+  const all = [...preview.chunks.values()].map((c) => c.code).join('\n');
+  for (const text of words) assert.ok(all.includes(text), `a preview build is missing the page's words: "${text}"`);
 });
 
 test('a preview build carries every page of the workshop edition', { skip: !readWorkshopManifest() }, async () => {

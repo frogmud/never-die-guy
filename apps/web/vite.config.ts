@@ -21,6 +21,17 @@ const workshopArtOn = process.env.VITE_WORKSHOP_ART !== undefined
   ? process.env.VITE_WORKSHOP_ART === '1'
   : process.env.VERCEL_ENV !== 'production';
 
+/**
+ * Making Never Die Guy is off production until the creator's next pass at it
+ * (December 6, 2026): local builds, Vercel previews and staging keep the page
+ * and About's link to it, and a production build carries neither, its route
+ * replacing once to /about (App.tsx). VITE_MAKING=1 or =0 overrides either
+ * way. When he says it is ready, delete this switch and its two readers.
+ */
+const makingOn = process.env.VITE_MAKING !== undefined
+  ? process.env.VITE_MAKING === '1'
+  : process.env.VERCEL_ENV !== 'production';
+
 /** The footer's version line reads the package, so a release bumps one field. */
 const version: string = JSON.parse(readFileSync(path.resolve(__dirname, 'package.json'), 'utf8')).version;
 
@@ -76,7 +87,7 @@ function buildMeta(): Plugin {
 
 export default defineConfig({
   plugins: [wikiContentPlugin(), inAppArtworkPlugin(), hostedArtBundlePlugin(), workshopArtPlugin({ on: workshopArtOn }), react(), closedNoindex(), buildMeta(), comicDownloadPlugin(), brawlerPlugin(), installPlugin()],
-  define: { __WORKSHOP_ART__: JSON.stringify(workshopArtOn), __APP_VERSION__: JSON.stringify(version) },
+  define: { __WORKSHOP_ART__: JSON.stringify(workshopArtOn), __MAKING__: JSON.stringify(makingOn), __APP_VERSION__: JSON.stringify(version) },
   server: { port: 4006 },
   resolve: {
     dedupe: [

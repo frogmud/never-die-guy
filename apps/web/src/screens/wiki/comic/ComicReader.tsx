@@ -17,8 +17,9 @@ import { inAppAssetFor } from '../../../../../../content/wiki/in-app';
 import { useArtwork } from './artwork-project';
 import { READER_WINDOW, cameFromArticle } from './citations';
 import { ReaderArtwork } from './ReaderArtwork';
+import { useHeldPage } from './reader-hold';
 import { ReaderLibrary, type LibraryView } from './ReaderLibrary';
-import { buildReaderPages, isMatter, nearestSpread } from './reader-matter';
+import { buildReaderPages, chapterOf, chapterOpenings, isMatter, nearestSpread } from './reader-matter';
 import { hostedArt, hostedArtFor } from '../../../../../../content/wiki/hosted-art';
 import { matterArtFor, readerArtFor } from './reader-art';
 import { READER_HOST } from './reader-host';
@@ -29,6 +30,7 @@ import { ElsewherePanel, useReaderWindow, type WindowWord } from './ReaderWindow
 import { ARRIVAL_NOTICE_KEY, BOOKMARKS_KEY, BOOKMARK_SIDES_KEY, POSITION_KEY, SIDE_KEY, arrivalSide, fitSpread, formatSide, landingSide, layoutFor, mergeBookmarks, pageLabel, parseArrivalNotice, parseBookmarkSides, parseBookmarks, parsePreferences, parseSide, readingSequence, resolveSpread, returnPlace, sideIn, splitsIntoPages, stageTap, stepFrom, visibleRow, withoutArrival, type ReadingMode, type Side, type Stop } from './reader-state';
 import './comic-reader.css';
 import { trackEvent } from '../../../analytics';
+import { PAGE_TITLES } from '../../../data/page-titles';
 import { GLIDE_MS, isInstalled } from '../../../utils/installed';
 
 // File-backed selections also own the actual canvas ratio of portrait title pages.
@@ -38,12 +40,14 @@ const readerSpreads = content.spreads.map(spread => {
 });
 
 /**
- * What the reader turns through: the front matter, the drawn book, the back
- * matter. `readerSpreads` stays the artwork alone, so counts, preloading, and
- * the issue lists keep reporting the size of the book rather than the size of
- * the reading sequence.
+ * Every page of the book: each chapter's cover and leaves, its drawn spreads,
+ * its closing leaves. `readerSpreads` stays the artwork alone, so counts,
+ * preloading, and the issue lists keep reporting the size of the book rather
+ * than the size of the reading sequence. The reader turns through one chapter
+ * of it at a time (`chapterOf`).
  */
 const readerPages = buildReaderPages(readerSpreads, inApp, hostedArt.slots);
+const openings = chapterOpenings(readerPages);
 
 const PREFERENCES_KEY = 'ndg-reader-preferences-v1';
 function stored(key: string) { try { return localStorage.getItem(key); } catch { return null; } }
@@ -90,7 +94,13 @@ export function ComicReader({ standalone = false }: { standalone?: boolean }) {
   // Scroll mode's own side: the page row at the top of the stage. The scroll
   // handler keeps it, and a jump or a resize lands on that row.
   const scrollSide = useRef<Side | undefined>(side);
-  const sequence = useMemo(() => readingSequence(readerPages, layout), [layout]);
+  // One chapter at a time since December 6, 2026 (the creator's word: the
+  // volume straight through is the print edition's). The turns, the filmstrip,
+  // the page count and Home and End stay inside the chapter showing; the next
+  // chapter is a choice, its own button at the chapter's end.
+  const chapter = readerPages.find(page => page.id === active)?.issue;
+  const chapterPages = useMemo(() => chapter === undefined ? readerPages : chapterOf(readerPages, chapter), [chapter]);
+  const sequence = useMemo(() => readingSequence(chapterPages, layout), [chapterPages, layout]);
   const [bookmarks, setBookmarks] = useState(() => parseBookmarks(stored(BOOKMARKS_KEY), readerPages));
   const [size, setSize] = useState({ width: 1, height: 1 });
   const measuredSize = useRef({ width: 1, height: 1 });
@@ -125,16 +135,18 @@ export function ComicReader({ standalone = false }: { standalone?: boolean }) {
   const [menu, setMenu] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
 
-  const index = readerPages.findIndex(page => page.id === active);
-  const current = readerPages[index];
+  const index = chapterPages.findIndex(page => page.id === active);
+  const current = chapterPages[index];
+  const nextChapter = openings.find(opening => chapter !== undefined && opening.issue > chapter);
   // Where you are in the drawn book. Matter has no spread number, so it names
   // itself instead of claiming a place in a count the artwork owns.
   // The book counts pages, as the wiki cites them: a spread is two facing
   // pages, and its label is either the pair or, on a split spread, the one
   // page showing. Matter has no number and names itself.
-  const pageCount = readerSpreads.reduce((n, spread) => n + spread.pages, 0);
+  const chapterSpreads = chapterPages.filter(page => !isMatter(page));
+  const pageCount = chapterSpreads.reduce((n, spread) => n + spread.pages, 0);
   const pagesOf = pageLabel;
-  const spreadNumber = current && !isMatter(current) ? readerSpreads.findIndex(spread => spread.id === current.id) + 1 : 0;
+  const spreadNumber = current && !isMatter(current) ? chapterSpreads.findIndex(spread => spread.id === current.id) + 1 : 0;
   // One phrasing of where you are, in the title and in the quiet pill alike.
   const place = current && isMatter(current) ? current.label : `${pagesOf(current, side)} of ${pageCount}`;
   const issues = content.issues;
@@ -238,14 +250,14 @@ export function ComicReader({ standalone = false }: { standalone?: boolean }) {
   // A turn or a jump moves the queue; turning into the next issue queues that
   // one. Nothing is queued while the overlay is still counting.
   useEffect(() => {
-    void preloadReaderImages(turnWindow(readerPages, index).map(page => images.get(page.id)), { concurrency: 3 });
+    void preloadReaderImages(turnWindow(chapterPages, index).map(page => images.get(page.id)), { concurrency: 3 });
     if (!preparing && current) {
       const rest = issueFrom(readerPages, current.id).map(page => images.get(page.id));
       const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
       const ahead = backgroundAhead({ saveData: connection?.saveData, effectiveType: connection?.effectiveType, handheld });
       queueReaderImages(ahead === undefined ? rest : rest.slice(0, ahead), { replace: ahead !== undefined });
     }
-  }, [images, index, !!preparing, handheld]);
+  }, [images, chapterPages, index, !!preparing, handheld]);
   // Leaving the reader ends its background loading.
   useEffect(() => clearReaderQueue, []);
 
@@ -304,7 +316,7 @@ export function ComicReader({ standalone = false }: { standalone?: boolean }) {
   useEffect(() => {
     const previousTitle = document.title;
     const previousOverflow = document.documentElement.style.overflow;
-    document.title = 'NEVER DIE GUY · Volume 1';
+    document.title = PAGE_TITLES.reader;
     if (standalone) document.documentElement.style.overflow = 'hidden';
     return () => { document.title = previousTitle; document.documentElement.style.overflow = previousOverflow; };
   }, [standalone]);
@@ -351,6 +363,10 @@ export function ComicReader({ standalone = false }: { standalone?: boolean }) {
     // handler used to measure all 278 rows on every frame of a scroll. Not
     // while the book is in its own window: the panel stands where the rows
     // were, and a scroll read against them would move the place to page one.
+    // The rows are one chapter's, so the effect runs again when the chapter
+    // (or the layout) changes what is in the stage: Next thread scrolls the
+    // new chapter to its top, and read against the last chapter's rows that
+    // scroll put the place back on the last chapter's cover (December 6, 2026).
     let rows: { id: string; side?: Side; top: number; bottom: number }[] | null = null;
     const update = () => {
       cancelAnimationFrame(frame);
@@ -375,31 +391,31 @@ export function ComicReader({ standalone = false }: { standalone?: boolean }) {
     };
     node.addEventListener('scroll', update, { passive: true });
     return () => { node.removeEventListener('scroll', update); cancelAnimationFrame(frame); };
-  }, [mode, away, setPosition, size.width, size.height]);
+  }, [mode, away, setPosition, size.width, size.height, sequence]);
 
   // The strip's pointer target: which page sits under x, across the full width.
   const [preview, setPreview] = useState<number | null>(null);
-  const previewPage = preview == null ? undefined : readerPages[preview];
+  const previewPage = preview == null ? undefined : chapterPages[preview];
   // The card centres on the page under the pointer and stops at the strip's
   // ends, so the first and last pages get a card that is still in view.
   const previewLeft = (width: number) => {
     const strip = filmstrip.current?.clientWidth ?? 0;
-    const centre = ((preview ?? 0) + 0.5) / readerPages.length * strip;
+    const centre = ((preview ?? 0) + 0.5) / chapterPages.length * strip;
     return Math.round(Math.min(Math.max(0, centre - width / 2), Math.max(0, strip - width)));
   };
   const previewWidth = size.width < 700 ? 160 : 200;
   const pageAt = (event: PointerEvent<HTMLDivElement>) => {
     const bounds = event.currentTarget.getBoundingClientRect();
     if (!bounds.width) return null;
-    const at = Math.floor(((event.clientX - bounds.left) / bounds.width) * readerPages.length);
-    return Math.min(readerPages.length - 1, Math.max(0, at));
+    const at = Math.floor(((event.clientX - bounds.left) / bounds.width) * chapterPages.length);
+    return Math.min(chapterPages.length - 1, Math.max(0, at));
   };
 
   function changeMode(value: ReadingMode) {
     // The page showing stays the page showing: Read mode's side becomes the
     // row Scroll mode lands on, and the row at the top comes back as the side.
     if (value === 'scroll') scrollSide.current = sideRef.current ?? scrollSide.current;
-    else setSide(sideIn(readingSequence(readerPages, layoutFor(value, upright)), activeRef.current, scrollSide.current));
+    else setSide(sideIn(readingSequence(chapterPages, layoutFor(value, upright)), activeRef.current, scrollSide.current));
     pendingJump.current = activeRef.current;
     setJump({ id: activeRef.current });
     setMode(value);
@@ -509,9 +525,16 @@ export function ComicReader({ standalone = false }: { standalone?: boolean }) {
     }
   }
 
+  const half = !!current && mode === 'read' && layout === 'page' && !!side && splitsIntoPages(current);
+  // The stage's page: the page turned to, once its picture can be painted (reader-hold.ts). One half of a
+  // spread is the same picture as the other, so a half-page turn waits for nothing.
+  const turnedTo = useMemo(() => ({ page: current, side: half ? side : undefined, src: current && images.get(current.id) }), [current, half, side, images]);
+  const hold = useHeldPage(turnedTo, mode === 'read' && !away);
+
   // A turn that began under the finger lands here: the new page starts at
   // the far edge and glides in. The two pages of a spread are one canvas, so
-  // the same element may be the one that just left.
+  // the same element may be the one that just left. It follows the page
+  // shown, which is the page turned to once its picture can be painted.
   useLayoutEffect(() => {
     const from = enterFrom.current;
     enterFrom.current = 0;
@@ -521,7 +544,7 @@ export function ComicReader({ standalone = false }: { standalone?: boolean }) {
     moveCanvas(`${from * 100}vw`, false);
     void el.getBoundingClientRect();
     moveCanvas('', true);
-  }, [active, side]);
+  }, [hold.shown.page?.id, hold.shown.side]);
   useEffect(() => () => window.clearTimeout(glideTimer.current), []);
 
   function popOut(event: MouseEvent<HTMLAnchorElement>) {
@@ -547,8 +570,10 @@ export function ComicReader({ standalone = false }: { standalone?: boolean }) {
     </section>
   );
 
-  const half = mode === 'read' && layout === 'page' && !!side && splitsIntoPages(current);
-  const dimensions = fitSpread(half ? current.width / 2 : current.width, current.height, size.width, size.height);
+  // A book with a page has a page on its stage: `turnedTo` was made from `current`.
+  const shown = { ...hold.shown, page: hold.shown.page! };
+  const incoming = hold.incoming && { ...hold.incoming, page: hold.incoming.page! };
+  const dimensions = fitSpread(shown.side ? shown.page.width / 2 : shown.page.width, shown.page.height, size.width, size.height);
   const pageWord = half ? (side === 'left' ? 'left page' : 'right page') : '';
   // Scroll mode is single pages, one under the next. A row takes the full
   // width unless that would make it taller than the stage; then it fits the
@@ -600,11 +625,15 @@ export function ComicReader({ standalone = false }: { standalone?: boolean }) {
         aria-label="Comic pages" role="region" aria-describedby={away ? undefined : 'reader-instructions'}
         onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={() => { if (pointer.current?.dragging) moveCanvas('', false); pointer.current = null; }}>
         {away ? <ElsewherePanel onReturn={returnHere} /> : mode === 'read' ? (
-          // Keyed on the spread alone: the two pages of a spread are one
-          // picture, so a half-page turn moves it and never loads or decodes
-          // it again (it used to remount the 2048 px file on every such turn).
-          <div ref={canvas} className="book-canvas" style={dimensions} key={current.id}>
-            <ReaderArtwork key={images.get(current.id)} spread={current} src={images.get(current.id)} label={isMatter(current) ? current.label : undefined} side={half ? side : undefined} eager />
+          // The canvas holds the page showing, which a turn leaves up until
+          // the page turned to can be painted (reader-hold.ts, December 6,
+          // 2026): that one waits behind it, out of sight. Each is keyed on
+          // its picture, so the element that decoded is the element shown,
+          // and the two pages of a spread are one picture: a half-page turn
+          // moves it and never loads or decodes it again.
+          <div ref={canvas} className="book-canvas" style={dimensions}>
+            <ReaderArtwork key={shown.src ?? shown.page.id} spread={shown.page} src={shown.src} label={isMatter(shown.page) ? shown.page.label : undefined} side={shown.side} eager />
+            {incoming && <ReaderArtwork key={incoming.src ?? incoming.page.id} spread={incoming.page} src={incoming.src} label={isMatter(incoming.page) ? incoming.page.label : undefined} side={incoming.side} eager waiting onSettled={hold.settle} />}
           </div>
         ) : <>{scrollRows.map(({ stop, page, width, ratio }) => (
           <div key={`${page.id}:${stop.side ?? ''}`} data-spread={page.id} data-side={stop.side} className="book-scroll-spread"
@@ -620,6 +649,15 @@ export function ComicReader({ standalone = false }: { standalone?: boolean }) {
         <button type="button" className="book-turn" onClick={() => turn(-1)} disabled={!canTurn(-1)} aria-label="Previous page"><ChevronLeftSharp /></button>
         <button type="button" className="book-turn" onClick={() => turn(1)} disabled={!canTurn(1)} aria-label="Next page"><ChevronRightSharp /></button>
       </nav>}
+      {/* The chapter's last page: the next chapter opens on its cover, by a
+          button of its own rather than by turning past the end. His word for
+          it is "Next thread" (December 6, 2026). */}
+      {!away && nextChapter && current.id === chapterPages[chapterPages.length - 1]?.id && (!half || side === 'right') && (
+        <button type="button" className="book-next-chapter" onClick={() => go(nextChapter.opening.id)}
+          aria-label={`Next thread${issues.find(a => a.issue === nextChapter.issue)?.name ? `, ${issues.find(a => a.issue === nextChapter.issue)!.name}` : ''}`}>
+          Next thread<ChevronRightSharp aria-hidden="true" />
+        </button>
+      )}
       <p id="reader-instructions" className="book-sr-only">Read whole spreads from left to right. Hover at the top to show the toolbar, or reach it with Tab. On touch screens, tap the top area. In Read mode, use the Previous page and Next page buttons, the arrow keys, or a swipe to turn whole spreads, or single pages on an upright phone. Scrolling shows single pages one under the next. Press Space to hide or show the filmstrip, and Escape to show it. On touch screens in Read mode, a tap on the art hides the filmstrip or brings it back. Press B to bookmark.</p>
       <span className="book-sr-only" aria-live="polite">{away ? 'This is in a separate window.' : <>{isMatter(current) ? `${current.label}. Volume 1.` : `${issue?.name || `Issue ${current.issue}`}. Page${current.pages === 2 && !side ? 's' : ''} ${pagesOf(current, side)} of ${pageCount}, spread ${spreadNumber}.`}{pageWord ? ` ${pageWord[0].toUpperCase()}${pageWord.slice(1)}.` : ''}</>}</span>
 
@@ -634,16 +672,16 @@ export function ComicReader({ standalone = false }: { standalone?: boolean }) {
           <div className="book-filmstrip" ref={filmstrip} aria-label="Page thumbnails"
             onPointerMove={event => setPreview(pageAt(event))}
             onPointerDown={event => { event.currentTarget.setPointerCapture(event.pointerId); setPreview(pageAt(event)); }}
-            onPointerUp={event => { const at = pageAt(event); if (at != null) go(readerPages[at].id); if (event.pointerType !== 'mouse') setPreview(null); }}
+            onPointerUp={event => { const at = pageAt(event); if (at != null) go(chapterPages[at].id); if (event.pointerType !== 'mouse') setPreview(null); }}
             onPointerLeave={() => setPreview(null)}>
-            {readerPages.map((page, at) => (
+            {chapterPages.map((page, at) => (
               <button type="button" key={page.id} tabIndex={page.id === active ? 0 : -1}
                 onFocus={() => setPreview(at)} onBlur={() => setPreview(null)}
                 onKeyDown={event => {
                   const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
                   if (!step) return;
                   event.preventDefault();
-                  const next = readerPages[index + step];
+                  const next = chapterPages[index + step];
                   if (next) { go(next.id); requestAnimationFrame(() => filmstrip.current?.querySelector<HTMLButtonElement>('[aria-current="page"]')?.focus()); }
                 }}
                 aria-label={isMatter(page) ? `Go to ${page.label}` : `Go to pages ${pagesOf(page)}`} aria-current={page.id === active ? 'page' : undefined}>

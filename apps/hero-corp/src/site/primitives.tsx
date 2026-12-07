@@ -105,7 +105,7 @@ export function BodyText({
     <Typography
       sx={{
         fontFamily: tokens.fonts.primary,
-        fontSize: size === 'large' ? '1.0625rem' : '0.9375rem',
+        fontSize: size === 'large' ? { xs: '1.0625rem', sm: '1.1875rem' } : { xs: '0.9375rem', sm: '1rem' },
         lineHeight: size === 'large' ? 1.7 : 1.65,
         color: palette.textSecondary,
       }}

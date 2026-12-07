@@ -72,7 +72,7 @@ export function PatternPage({ slug }: { slug: string }) {
             <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
               {detail.code.map((c) => (
                 <Box component="li" key={c.file + c.name} sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 1.5 }}>
-                  <Typography component="span" sx={{ fontWeight: 600, fontSize: '0.9375rem' }}>{c.name}</Typography>
+                  <Typography component="span" sx={{ fontWeight: 600, fontSize: { xs: '0.9375rem', sm: '1rem' } }}>{c.name}</Typography>
                   <Typography component="span" sx={{ ...mono, overflowWrap: 'anywhere' }}>
                     <Link href={`${REPOSITORY}/blob/main/${c.file}`}>{c.file}</Link>
                   </Typography>

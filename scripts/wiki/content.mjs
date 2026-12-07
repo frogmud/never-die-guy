@@ -134,7 +134,7 @@ const measured = (id, pixels, hostedSlots) => {
  * Page numbers for a snapshot cut before spreads carried them. The release
  * snapshot (content/wiki/published.json) predates `page` and `pages`, and the
  * reader printed "NaN of NaN" from it. A spread that lacks them is numbered by
- * compileContent's rule, counting through the volume in reading order; a
+ * compileContent's rule, counting from 1 in each chapter in reading order; a
  * spread that carries them keeps them and the count continues after it, so a
  * current snapshot comes back exactly as it is.
  */
@@ -142,7 +142,9 @@ export function numberPages(spreads, hostedSlots) {
   if (spreads.every((s) => s.page !== undefined && s.pages !== undefined)) return spreads;
   const numbered = new Map();
   let nextPage = 1;
+  let chapter;
   for (const s of [...spreads].sort((a, b) => a.order - b.order)) {
+    if (s.issue !== chapter) { chapter = s.issue; nextPage = 1; }
     const carried = s.page !== undefined && s.pages !== undefined;
     const spread = carried
       ? s
@@ -215,10 +217,14 @@ export function compileContent({ review = false, fromSources = false } = {}) {
   // Page numbers for the digital edition, the unit the wiki cites. A portrait
   // composition is one page and a landscape one is two, the same rule the
   // reader splits by, measured on the hosted derivative where one exists so
-  // the number the wiki prints is the number the reader shows. Numbering runs
-  // through the whole volume; the front and back matter sit outside it.
+  // the number the wiki prints is the number the reader shows. Since December
+  // 6, 2026 the book is read a chapter at a time and numbering starts at 1 in
+  // each chapter (the creator's word; the print edition numbers the volume
+  // through). Covers, leaves and breaks sit outside it.
   let nextPage = 1;
+  let chapter;
   const spreads = manifest.map((s) => {
+    if (s.issue !== chapter) { chapter = s.issue; nextPage = 1; }
     const id = spreadId(s);
     const pages = pagesIn(measured(id, s.pixels, hostedSlots));
     const page = nextPage;
@@ -245,7 +251,10 @@ export function compileContent({ review = false, fromSources = false } = {}) {
     const m = text.match(/^\s*(?:Spreads?\s+)?(\d{3})(?:\s*[–-]\s*(\d{3}))?\s*$/);
     if (!target || !m) return text;
     const first = byOrder.get(m[1]) ?? target;
-    const last = m[2] ? byOrder.get(m[2]) : undefined;
+    let last = m[2] ? byOrder.get(m[2]) : undefined;
+    // Pages restart in each chapter, so a run that crosses into the next one
+    // prints its first chapter's part: the link opens there.
+    if (last && last.issue !== first.issue) last = spreads.filter((s) => s.issue === first.issue).at(-1);
     return last ? `${first.page}–${last.page + last.pages - 1}` : pageLabel(first);
   };
   if (!review && !records.length)

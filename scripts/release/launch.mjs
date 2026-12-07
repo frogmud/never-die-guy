@@ -26,7 +26,7 @@ import { execFileSync } from 'node:child_process';
 import { exportPublic, exportedFiles, manifest, repo, scan } from './export-public.mjs';
 import { LOCK_KEY, PROJECTS, deploy, envDelete, envFind, envUpsert, team, waitReady } from './vercel.mjs';
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const TAG = `v${VERSION}`;
 const PACKAGES = ['packages/tokens', 'packages/ui'];
 
@@ -123,6 +123,17 @@ const checks = [
     },
   },
   {
+    // The tag, the footer and the download name one version. The packages reached it first, on npm's trusted publishing.
+    name: `the site and its download at ${VERSION}`,
+    stages: ['site'],
+    run() {
+      const { version } = readJson('apps/web/package.json');
+      if (version !== VERSION) throw new Error(`apps/web is ${version}: set it to ${VERSION} and cut the download again`);
+      const cut = readJson('apps/web/src/data/releases.json').some((r) => r.version === VERSION);
+      if (!cut) throw new Error(`releases.json has no ${VERSION}: cut the download again`);
+    },
+  },
+  {
     name: 'npm pack lists LICENSE, README and dist for both packages',
     run() {
       for (const p of PACKAGES) {
@@ -140,13 +151,11 @@ const checks = [
     },
   },
   {
-    name: `${manifest.repo} exists, still private, and holds NPM_TOKEN`,
+    name: `${manifest.repo} exists and is still private`,
     stages: ['ds'],
     run() {
       const { visibility } = JSON.parse(sh('gh', ['repo', 'view', manifest.repo, '--json', 'visibility']));
       if (visibility !== 'PRIVATE') throw new Error(`the repository is ${visibility.toLowerCase()} already`);
-      const secrets = sh('gh', ['secret', 'list', '--repo', manifest.repo]);
-      if (!/^NPM_TOKEN\b/m.test(secrets)) throw new Error('NPM_TOKEN missing');
     },
   },
   {
@@ -199,18 +208,34 @@ async function check(stage) {
 
 // ---------------------------------------------------------------- pieces
 
+/** A page or a file of a deployment: through `vercel curl` for one behind deployment protection. */
+async function fetchText(u, via) {
+  if (via) return sh('vercel', ['curl', u, '--scope', 'kevin-grzejkas-projects'], { maxBuffer: 1 << 28 });
+  const res = await fetch(u);
+  if (res.status !== 200) throw new Error(`${u} answered ${res.status}`);
+  return res.text();
+}
+
+const WIKI_ROUTE = '/wiki/travelers/never-die-guy';
+
+/**
+ * Whether the build carries the wiki. Its articles are not in the first download: they ride in a
+ * file the entry names and asks for later, so each of those is read until one holds an article's route.
+ */
+async function carriesWiki(url, entry, { via } = {}) {
+  if (entry.includes(WIKI_ROUTE)) return true;
+  for (const chunk of new Set(entry.match(/assets\/[\w.-]+\.js/g) ?? [])) {
+    if ((await fetchText(new URL(`/${chunk}`, url).href, via)).includes(WIKI_ROUTE)) return true;
+  }
+  return false;
+}
+
 async function siteIsOpen(url, { via } = {}) {
-  const fetchText = async (u) => {
-    if (via) return sh('vercel', ['curl', u, '--scope', 'kevin-grzejkas-projects']);
-    const res = await fetch(u);
-    if (res.status !== 200) throw new Error(`${u} answered ${res.status}`);
-    return res.text();
-  };
-  const html = await fetchText(url);
+  const html = await fetchText(url, via);
   if (html.includes('content="noindex"')) throw new Error(`${url} still carries noindex`);
   const bundle = /\/assets\/index-[^"]+\.js/.exec(html)?.[0];
   if (!bundle) throw new Error(`${url}: no bundle in the HTML`);
-  const js = await fetchText(new URL(bundle, url).href);
+  const js = await fetchText(new URL(bundle, url).href, via);
   if (js.includes('Out for art')) throw new Error(`${url} still serves the closed build`);
   return js;
 }
@@ -225,7 +250,7 @@ async function lift() {
   await waitReady(d.id);
   console.log(`  ${p.name}: production ready`);
   const game = await siteIsOpen(p.domain);
-  if (!game.includes('/wiki/travelers/never-die-guy')) throw new Error('the game bundle carries no wiki routes');
+  if (!(await carriesWiki(p.domain, game))) throw new Error('the game bundle carries no wiki routes');
   await siteIsOpen(PROJECTS.bones.domain);
   console.log('  both domains open, noindex gone, wiki routes present');
 }
@@ -309,7 +334,7 @@ async function rehearse(stage) {
     const d = await deploy(PROJECTS.game);
     const ready = await waitReady(d.id);
     const js = await siteIsOpen(`https://${ready.url}`, { via: 'vercel' });
-    if (!js.includes('/wiki/travelers/never-die-guy')) throw new Error('the preview bundle carries no wiki routes');
+    if (!(await carriesWiki(`https://${ready.url}`, js, { via: 'vercel' }))) throw new Error('the preview bundle carries no wiki routes');
     console.log(`  ${PROJECTS.game.name}: preview open at https://${ready.url}`);
   }
   console.log('\nrehearsal complete; nothing public changed');

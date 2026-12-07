@@ -119,11 +119,11 @@ export const type = {
   /** Subheading, card title, infobox name: 24 above, 8 below. */
   subheading: { face: 'primary', size: [20, 20], leading: [26, 26], weight: 500 },
   /** Article introduction; 24 to the first body paragraph. */
-  intro: { face: 'primary', size: [20, 18], leading: [30, 28], weight: 350 },
+  intro: { face: 'primary', size: [22, 18], leading: [33, 28], weight: 350 },
   /** Article prose, 60 to 70 characters a line, 16 between paragraphs. */
-  body1: { face: 'primary', size: [18, 17], leading: [29, 27], weight: 350 },
+  body1: { face: 'primary', size: [20, 17], leading: [32, 27], weight: 350 },
   /** Supporting prose: cards, infobox values, captions of equipment, the footer; 12 between paragraphs. */
-  body2: { face: 'primary', size: [15, 15], leading: [22, 22], weight: 400 },
+  body2: { face: 'primary', size: [16, 15], leading: [24, 22], weight: 400 },
   /** Navigation, tabs, buttons, controls. */
   control: { face: 'primary', size: [15, 15], leading: [20, 20], weight: 500 },
   /** Labels, metadata, captions. Sentence case, normal tracking. */

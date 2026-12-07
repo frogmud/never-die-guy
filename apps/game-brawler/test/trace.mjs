@@ -267,7 +267,18 @@
  * her state and her row).
  *   node apps/game-brawler/test/trace.mjs elbow ndg
  */
-import { boardLine, chipLine, lateSeed, load, monkey, playThrough, shelfLine, slotStore, stateLine } from '../headless.mjs';
+import { boardLine, chipLine, lateSeed, load as loadPage, monkey, playThrough, shelfLine, slotStore, stateLine } from '../headless.mjs';
+
+// These lines are the rules, and the rules open with the gore off in both
+// languages (G in src/50-game.js, and handheld/game.lua). The page turns it on
+// as it comes (src/65-keep.js, December 6, 2026), as the handheld's main file
+// does, and neither is a rule: every walk here starts as the Lua's starts,
+// and a walk with the gore on says so itself.
+function load(opts) {
+  const g = loadPage(opts);
+  g.G.gore = false;
+  return g;
+}
 
 const heard = process.argv[2] === 'heard';
 const argv = process.argv.slice(heard ? 3 : 2);

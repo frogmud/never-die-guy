@@ -207,7 +207,7 @@ Settings holds four things:
 | Sound | On, Off | Select (M on the page) still does it too |
 | Speed | Normal, Turbo, Turbo 2 | 1, 1.25 and 1.5 times sixty steps a second (`RATES`). The same steps, sooner: no damage, health, window or other number changes. The tunes keep their own tempo |
 | Buttons | Type A, B, C | Whole layouts, never a free remap (`LAYOUTS`). The words on every screen follow the one chosen |
-| Gore | Off, On | On as the handheld file comes, off as the page comes. On, a blow that lands throws paint, and it stays on the floor. See "The gore", below |
+| Gore | Off, On | On as the handheld file comes and, since December 6, 2026, as the page comes. On, a blow that lands throws paint, and it stays on the floor. See "The gore", below |
 
 | Layout | Handheld | Page's keys |
 | --- | --- | --- |
@@ -801,9 +801,15 @@ Asked for on December 5, 2026: a gore setting, done as cartoon paint. It is the 
 Settings and kept between launches like the other three. **The handheld file comes with it
 on**, by his word the same day, once he had played with it ("gore works btw i just want it on
 be default"): `handheld/main.lua` turns it on before it reads what is kept, so a kept `gore=0`
-still wins. **The page comes with it off**, and so does the site's cabinet, by his word of
-the same day ("a censored version on the app is okay"): a visitor turns it on in the cabinet's
-Options. With it on:
+still wins. **The page comes with it on too, and so does the site's cabinet, since December 6,
+2026**, by his word in the preflight before launch (the game is better with it). Until then
+both came with it off, by his word of December 5 ("a censored version on the app is okay").
+The page's keep (`src/65-keep.js`) turns it on before it reads what is kept, as the handheld's
+main file does, so a visitor who turned it off in the cabinet's Options finds it off. The
+rules still open with it off in both languages (`G` in `src/50-game.js`, `handheld/game.lua`),
+so neither default is a rule's: the parity traces start every walk with it off
+(`test/trace.mjs`), and the handheld file did not move. A comment in `handheld/main.lua`
+still says the page comes with it off; it goes the next time that file is built. With it on:
 
 | When | What is thrown |
 | --- | --- |
@@ -1999,9 +2005,9 @@ number is 1 for every clear made since the slots came.
   somebody set it and nowhere else, under the card and on no other, its lines turn one at a
   time and move nothing, every word of it is in the small face's letters and whole on the
   screen, and the page says nothing;
-- the gore's default: on as the handheld file comes, before the kept settings are read, and
-  off as the page comes;
-- the gore: off as the game comes, the same run with it on or off for every lead, paint in the
+- the gore's default: on as the handheld file comes and as the page comes, each before its
+  kept settings are read, and off as the rules open in both languages;
+- the gore: the same run with it on or off for every lead, paint in the
   one red and on the floor alone, nothing off Clausen, the most the air and the floor hold, the
   floor clean when it is turned off and when a stage opens, and every stain on the sheet;
 - the one exchange: the two lines as the list has them, asked once at the mark and answered at

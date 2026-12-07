@@ -108,7 +108,7 @@
     {
       "group": "Surfaces and layout",
       "name": "Chrome",
-      "node": "57:11",
+      "node": "49:6073",
       "docs": "/components/chrome"
     },
     {
@@ -168,7 +168,7 @@
     {
       "group": "Navigation",
       "name": "Setting Row",
-      "node": "61:6",
+      "node": "71:25",
       "docs": "/components/setting-row"
     },
     {
@@ -239,21 +239,9 @@
     },
     {
       "group": "Play",
-      "name": "Game Dialogue",
-      "node": "131:18",
-      "docs": null
-    },
-    {
-      "group": "Play",
       "name": "Game UI",
       "node": "326:1463",
       "docs": "/components/game-ui"
-    },
-    {
-      "group": "Play",
-      "name": "NPC Dialog",
-      "node": "131:1273",
-      "docs": null
     },
     {
       "group": "Raw assets",

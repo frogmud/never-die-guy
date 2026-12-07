@@ -11,6 +11,13 @@ const pending = new Map<string, Promise<boolean>>();
 // overlay awaits these promises, and an unsettled one would pin it forever.
 const PRELOAD_TIMEOUT_MS = 20000;
 
+/**
+ * How long the page showing may stand in for one that has not decoded
+ * (reader-hold.ts). Past it the page turned to shows as it is, with its
+ * loading card, so a slow connection still says what it is doing.
+ */
+export const HOLD_LIMIT_MS = 1200;
+
 export function isReaderImageReady(src: string | undefined): boolean {
   return !!src && ready.has(src);
 }

@@ -7,14 +7,24 @@ export const wrapIndex = (at: number, by: number, count: number): number =>
   count > 0 ? (((at + by) % count) + count) % count : 0;
 
 /**
+ * A key the gallery no longer has, and the picture its links open now. The
+ * headshot left the gallery on December 6, 2026 (the creator: its thumbnail
+ * was the portrait's twin), so a shared ?art=headshot opens the portrait.
+ */
+const MOVED_ART = new Map([['headshot', 'portrait']]);
+
+/**
  * The picture a shared link names: `?art=<key>` (the item's key, stable as
  * the set grows) or the index links written before October 2026 carry.
- * Anything else, or a key the article no longer has, opens nothing.
+ * A key that moved opens the picture it moved to. Anything else, or a key
+ * the article no longer has, opens nothing.
  */
 export function resolveArt(param: string | null, keys: string[]): number | null {
   if (param === null || param === '') return null;
   const at = keys.indexOf(param);
   if (at >= 0) return at;
+  const moved = MOVED_ART.get(param);
+  if (moved !== undefined && keys.includes(moved)) return keys.indexOf(moved);
   if (/^\d+$/.test(param)) {
     const n = Number(param);
     return n < keys.length ? n : null;

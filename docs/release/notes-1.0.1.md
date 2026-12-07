@@ -16,7 +16,8 @@ The first release of the site at [neverdieguy.com](https://neverdieguy.com):
   clears last as long as the tab does.
 - **The download.** The same dice table to keep, at `/download`: a zip
   holding one HTML file that runs offline on a computer in a current browser.
-  Unzip it and open the file.
+  Unzip it and open the file. A second, larger zip is the same file with
+  Volume 1 of the comic in a folder beside it, to read offline.
 
 The design system's two packages, `@neverdieguy/tokens` and `@neverdieguy/ui`,
 publish to npm at the same version.
@@ -30,7 +31,7 @@ NEVER DIE GUY is a trademark of Kevin Grzejka Design LLC (USPTO serial
 - The battle, the three-lane draft game, was retired before release and is
   not in it.
 - The download is not a phone or console app. It is the dice table in a
-  file, for a computer with a current browser; on a phone, play at `/play`.
-  The brawler is not in it.
+  file, with or without the comic, for a computer with a current browser; on
+  a phone, play at `/play`. The brawler is not in it.
 - A match ends with the page: there is no saved game. Settings, the reader's
   place and bookmarks stay in the browser.

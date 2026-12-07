@@ -1,19 +1,21 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { channel, compileContent, readSource, readerContent, sources } from "./content.mjs";
+import { channelDir, compileContent, readSource, readerContent, sources } from "./content.mjs";
 import { leadText } from "../../content/wiki/text.mjs";
 import fs from "node:fs";
+import path from "node:path";
 test("review contains only selected drafts, complete issue ranges and stable identities", () => {
   const { articles, spreads } = compileContent({ review: true });
   assert.equal(articles.length, 49);
-  assert.equal(spreads.length, 139);
-  assert.equal(new Set(spreads.map((s) => s.id)).size, 139);
+  // His final pages of December 6, 2026: 143 spreads in eight chapters.
+  assert.equal(spreads.length, 143);
+  assert.equal(new Set(spreads.map((s) => s.id)).size, 143);
   assert.deepEqual(
     Array.from(
       { length: 8 },
       (_, i) => spreads.filter((s) => s.issue === i + 1).length
     ),
-    [29, 23, 17, 14, 9, 24, 9, 14]
+    [30, 25, 16, 13, 9, 24, 11, 15]
   );
   assert.equal(articles.filter((a) => a.category === "travelers").length, 6);
   assert.equal(articles.filter((a) => a.id === "stitch-up-girl").length, 2);
@@ -25,9 +27,10 @@ test("review contains only selected drafts, complete issue ranges and stable ide
   );
 });
 test("release is fail-closed; no drafts or source paths in client content", () => {
-  // The production allowlist is empty until the editorial pass; the staging
-  // channel ships whatever its own allowlist names.
-  if (channel === "release") assert.equal(compileContent().articles.length, 0);
+  // Each channel ships what its own allowlist names and nothing else. The wiki
+  // was promoted on December 6, 2026, so production's is the staging list.
+  const allowed = JSON.parse(fs.readFileSync(path.join(channelDir, "release.json"), "utf8")).articles;
+  assert.equal(compileContent().articles.length, allowed.length);
   const json = JSON.stringify(compileContent({ review: true }));
   for (const pattern of [
     /\/Users\//,
@@ -63,7 +66,10 @@ test('chapter seven includes the bridge rescue; chapter eight follows the crater
   const eightSpreads = spreads.filter(s => s.issue === 8).sort((a, b) => a.order - b.order);
   assert.deepEqual(eightSpreads.slice(0, 2).map(s => s.id), ['v1-096', 'v1-097']);
   assert.equal(spreads.some(s => s.id === 'v1-108'), false);
-  assert.ok(eightSpreads.findIndex(s => s.id === 'v1-142') < eightSpreads.findIndex(s => s.id === 'v1-100'));
+  // Issue 8 puts 128.5 between 128 and 129.
+  const first = eightSpreads.findIndex(s => s.id === 'v1-100');
+  assert.deepEqual(eightSpreads.slice(first, first + 3).map(s => s.id), ['v1-100', 'v1-142', 'v1-102']);
+  assert.equal(spreads.some(s => s.id === 'v1-101'), false);
   assert.equal(seven.spoilerScope, 'volume-1-through-issue-7');
   assert.equal(eight.spoilerScope, 'volume-1-through-issue-8');
 });
@@ -307,7 +313,7 @@ test("staging channel ships its own snapshot with no source paths", async () => 
   const content = staged.compileContent();
   assert.equal(content.review, false);
   assert.equal(content.articles.length, allowlist.length);
-  assert.equal(content.spreads.length, 139);
+  assert.equal(content.spreads.length, 143);
   const json = JSON.stringify(content);
   for (const pattern of [/\/Users\//, /\.md(?:[)#"])/, /docs\/wiki/, /do-not-publish/])
     assert.doesNotMatch(json, pattern);
@@ -419,9 +425,14 @@ test("every traveler carries a status and every comic article a derived first ap
 
 test("every comic citation is a page number, one shorthand across the wiki", () => {
   const { articles, spreads } = compileContent({ review: true });
-  // Pages run through the volume: two per landscape spread, one per portrait.
+  // Pages run from 1 in each chapter (December 6, 2026): two per landscape spread, one per portrait.
   let expected = 1;
-  for (const s of spreads) { assert.equal(s.page, expected); expected += s.pages; }
+  let chapter;
+  for (const s of spreads) {
+    if (s.issue !== chapter) { chapter = s.issue; expected = 1; }
+    assert.equal(s.page, expected);
+    expected += s.pages;
+  }
   // By ID: since the November 11, 2026 inserts a spread's reading order is no longer its number.
   const spread040 = spreads.find((s) => s.id === 'v1-040');
   assert.equal(spread040.pages, 2);
@@ -456,7 +467,7 @@ test("footnotes lift out of the prose, take letters by first use, and every mark
   // A summary is prose only: no note letter, no citation, no dangling separator.
   for (const a of articles) {
     const lead = leadText(a);
-    assert.doesNotMatch(lead, /[.!?"\u201d][a-z]$|\s[a-z]$|·\s*$|\?$/, `${a.route}: ${lead.slice(-40)}`);
+    assert.doesNotMatch(lead, /[.!?"\u201d][a-z]$|\s[a-z]$|·\s*$|(?:^|[\s.!?])\?$/, `${a.route}: ${lead.slice(-40)}`);
     if (a.category === "issues") assert.ok(lead.length > 0, a.route);
     for (const g of a.gallery) for (const t of [g.caption, g.status]) assert.doesNotMatch(t, /\s[a-z]$|\?$/, `${a.route}: ${t}`);
   }

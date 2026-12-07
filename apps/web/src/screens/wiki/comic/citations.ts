@@ -61,9 +61,15 @@ export interface SourceEntry {
 }
 
 /**
+ * The page a chapter opens on: its cover (`v1-c8-cover`, reader-matter.ts),
+ * since December 6, 2026, when each chapter is read on its own from its cover.
+ */
+export const chapterCoverId = (issue: number) => `v1-c${issue}-cover`;
+
+/**
  * The works an article cites: one entry per issue its references fall in,
- * each opening the reader at that issue's first page, so a source never
- * lands the reader at the front of the whole volume. Off-site pages are not
+ * each opening the reader at that issue's cover, so a source never lands the
+ * reader somewhere in the middle of the book. Off-site pages are not
  * sources in this sense; they go under External links, as an encyclopedia
  * would file an official site.
  */
@@ -74,7 +80,7 @@ export function collectSources(references: Reference[], content: WikiContent): S
     const opening = content.spreads.filter(s => s.issue === n).sort((a, b) => a.order - b.order)[0];
     const guide = guides.find(g => g.issue === n);
     const name = guide?.name ?? references.find(r => r.issue === n)?.issueName ?? `Issue ${n}`;
-    return { kind: 'comic', title: name, detail: `NEVER DIE GUY, Volume 1, Issue ${n}, digital edition (2026)`, url: opening ? `/read?spread=${opening.id}` : (references.find(r => r.issue === n)?.href ?? '/read') };
+    return { kind: 'comic', title: name, detail: `NEVER DIE GUY, Volume 1, Issue ${n}, digital edition (2026)`, url: opening ? `/read?spread=${chapterCoverId(n)}` : (references.find(r => r.issue === n)?.href ?? '/read') };
   });
 }
 

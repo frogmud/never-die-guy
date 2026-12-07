@@ -21,8 +21,10 @@ tree. The section "The swap in the web app" below is the record.
 | NDG Editorial | PP Migra Italic | none | The role is retired with the kit: nothing loads it |
 
 Each folder under `docs/typography/` holds the TTFs (to install, for Figma and
-Procreate), the WOFF2s (what an app would load), a record of the build, a
-specimen page that sets the face beside the one it replaces, and proofs.
+Procreate), the WOFF2s (what an app would load) and a record of the build.
+The specimen pages, which set each face beside the one it replaced, left with
+the licensed kit on November 21, 2026, and the proofs shot from them on
+December 5, 2026.
 
 ## His first review (November 21, 2026)
 
@@ -92,7 +94,7 @@ and pixel faces are byte for byte what he approved.
 A review of all fifteen fonts set in app copy, passed on by the creator: "I'd
 use NDG Sans Regular for the app now." It put three things ahead of more
 terminal work, and one drawing. Draft 0.400 does them, and
-`ndg-sans/proofs/phone-0.400.png` sets the last draft and this one side by
+`ndg-sans/proofs/phone-0.400.png` (removed December 5, 2026) set the last draft and this one side by
 side at a phone's width and density, in a Saved list and an article:
 
 - **The l turns a short foot** (`l_foot` in `sans.py`; 0 is a plain stem).
@@ -449,7 +451,9 @@ with the faces in it. The state is `docs/handoff/2026-11-21-ndg-type-suite.md`.
 1. **The merge.** Done on November 21: #398 to `staging`, #399 and #400 to `main`, and
    `claude/gallant-brahmagupta-ksedm4` is out of `STAGING_REFS` in `scripts/wiki/content.mjs`.
 2. **His in Figma:** publish the BONES library and accept the update in (v1) BATTLE and (v3)
-   COMIC; then the site's Figma pictures (`apps/bones/public/figma/`) are exported again.
+   COMIC. The site's Figma pictures (`apps/bones/public/figma/`) were exported again on December
+   5, 2026, in the NDG faces, and the link preview (`apps/bones/public/share.png`) was drawn again
+   in them the same day: `docs/handoff/2026-12-05-bones-pictures-in-ndg.md`.
 3. **Still his to settle:** whether Book keeps its slot, whether Extra large goes past 140, a
    prose role in `tokens.type` for the Light, and whether the fonts leave with the public export.
 4. **The book, last:** he passes the Procreate files with live type back and the PP lettering is

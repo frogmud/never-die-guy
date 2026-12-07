@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { NO_BREAK, glueMarks, glueTail, leadText, plainText } from '../../content/wiki/text.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const summaryShape = /[.!?"”][a-z]$|\s[a-z]$|·\s*$|\?$/;
+const summaryShape = /[.!?"”][a-z]$|\s[a-z]$|·\s*$|(?:^|[\s.!?])\?$/;
 
 test('plainText drops note marks and reader citations and trims the separators they leave', () => {
   const nodes = [

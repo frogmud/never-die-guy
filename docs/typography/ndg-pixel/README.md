@@ -1,8 +1,9 @@
 # NDG Pixel
 
-A display face drawn for NEVER DIE GUY, to stand where PP NeueBit Bold stands
-today (`tokens.fonts.gaming`, the `NDG Pixel` alias). **Draft 0.100, November
-21, 2026. No app loads it.** It is here for the creator to look at.
+The display face drawn for NEVER DIE GUY (`tokens.fonts.gaming`, the
+`NDG Pixel` alias). **Draft 0.100, November 21, 2026.** The web app and BONES
+have set it since that day, in place of the licensed face this page measures
+it against.
 
 It is drawn from nothing: every glyph is a picture in `#` and `.` in
 `scripts/fonts/ndg-pixel/glyphs.txt`, and no outline, bitmap or table of
@@ -49,8 +50,6 @@ wherever the licensed kit cannot: the public export, the download, the
 | `NDGPixel-Bold.ttf` | To install on a computer, or to use in Figma. |
 | `NDGPixel-Bold.woff2` | What an app would load (4.5 kB; the current face is 45.8 kB). |
 | `ndg-pixel.json` | The build's record: grid, line, coverage, sizes and hashes. |
-| `specimen.html` | The proof page, each piece beside the current face. Serve the repo root and open `/docs/typography/ndg-pixel/specimen.html`. |
-| `proofs/` | Chromium screenshots of the specimen at double density. |
 
 ## Not done
 

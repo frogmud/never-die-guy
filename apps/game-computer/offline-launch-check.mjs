@@ -265,7 +265,8 @@ export async function main(args = process.argv.slice(2)) {
     const screenshots = [await shot('00-start.png')];
 
     const title = await session.eval('document.title');
-    ok('the title is the name', /NEVER DIE GUY$/.test(title), title);
+    // The table's title is plain words with the name in running text (data/page-titles.ts, December 6, 2026).
+    ok('the title carries the name', /never die guy/i.test(title), title);
     ok('the wordmark is in the document', await session.eval(`!!document.querySelector('[role="img"][aria-label="Never Die Guy"], img[alt="Never Die Guy"]')`), 'role img named Never Die Guy');
     ok("the publisher's legal name is in the document", await session.eval(`document.body.textContent.includes(${JSON.stringify(LEGAL_NAME)})`), LEGAL_NAME);
     ok('README.txt is beside the game', fs.existsSync(readme) && fs.readFileSync(readme, 'utf8').includes(LEGAL_NAME));

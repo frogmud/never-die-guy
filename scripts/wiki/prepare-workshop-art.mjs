@@ -1,5 +1,5 @@
 // Prepare a reader edition from a folder of PNGs named by slot.
-// Usage: node scripts/wiki/prepare-workshop-art.mjs /path/to/pages [--edition workshop|v1] [--max 2048] [--strict]
+// Usage: node scripts/wiki/prepare-workshop-art.mjs /path/to/pages [--edition workshop|v1] [--max 2560] [--strict]
 //
 // `--edition v1` cuts the book itself: the same encode into
 // apps/web/public/comic/v1/ and content/wiki/hosted-art.json, which every
@@ -9,7 +9,7 @@
 //
 // Every `reader-v1-NNN.png` or `matter-v1-<page>.png` in the folder becomes a
 // slot of content/wiki/hosted-art-workshop.json, cut the way the v1 set is cut
-// (hosted-encode.mjs: a WebP no wider than 2048 px, a 480 px thumbnail, a
+// (hosted-encode.mjs: a WebP no wider than 2560 px, a 480 px thumbnail, a
 // 128 px sliver) into apps/web/comic-workshop/, outside public/, so only a
 // build with the edition on carries them (workshop-art.mjs). A reader slot
 // must be a spread of spreads.json and a matter slot one the reader binds
